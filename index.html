@@ -1036,7 +1036,7 @@ function renderForm(el){
   <div class="fld"><label for="ph">手機號碼</label><div class="tel"><span>+886</span><input id="ph" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="0912 345 678" value="${esc(S.phone||'')}"></div></div>
   <div class="fld"><label for="em">Email（選填）</label><input id="em" type="email" autocomplete="email" maxlength="60" value="${esc(S.email||'')}"></div>
   
-  <div class="fld"><label for="nt">備註（選填）</label><textarea id="nt" maxlength="100" placeholder="例如：需要嬰兒車空間、慶生蛋糕">${esc(S.note||'')}</textarea></div>
+  <div class="fld"><label for="nt">備註（選填）</label><textarea id="nt" maxlength="100">${esc(S.note||'')}</textarea></div>
   <div class="rules"><h3>用餐須知</h3><ul>
   <li>用餐遇到客滿限 <b>2 小時</b>，以訂位時間起計算。</li>
   <li>座位<b>保留 10 分鐘</b>，逾時將自動取消；如需更改請提早告知店家。</li>
