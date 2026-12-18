@@ -1,0 +1,11 @@
+{
+  "name": "派派青埔店訂位",
+  "short_name": "派派訂位",
+  "start_url": "./#staff",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6ede2",
+  "theme_color": "#f6ede2",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
