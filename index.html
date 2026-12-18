@@ -1034,7 +1034,7 @@ function renderForm(el){
   <div class="fld"><label for="nm">訂位人姓名</label><input id="nm" autocomplete="name" maxlength="20" value="${esc(S.name||'')}">
   <div class="radios">${['先生','小姐','其他'].map(x=>`<label><input type="radio" name="g" value="${x}" ${S.title===x?'checked':''}>${x}</label>`).join('')}</div></div>
   <div class="fld"><label for="ph">手機號碼</label><div class="tel"><span>+886</span><input id="ph" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="0912 345 678" value="${esc(S.phone||'')}"></div></div>
-  <div class="fld"><label for="em">Email（選填）</label><input id="em" type="email" autocomplete="email" maxlength="60" value="${esc(S.email||'')}"></div>
+  
   
   <div class="fld"><label for="nt">備註（選填）</label><textarea id="nt" maxlength="100">${esc(S.note||'')}</textarea></div>
   <div class="rules"><h3>用餐須知</h3><ul>
@@ -1052,7 +1052,7 @@ function renderForm(el){
   bar(true,`<b>${fmtD(S.date)} ${hm(S.time)}</b>${S.adults+S.kids} 位`,'確認訂位',()=>{keep();submit()});
 }
 const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
-function keep(){S.hp=$('hp')?.value||'';S.name=clean($('nm').value,20);S.phone=$('ph').value.replace(/[\s-]/g,'');S.email=clean($('em').value,60);S.note=clean($('nt').value,100);S.agree=$('ag')?.checked;S.title=document.querySelector('input[name=g]:checked')?.value||S.title||''}
+function keep(){S.hp=$('hp')?.value||'';S.name=clean($('nm').value,20);S.phone=$('ph').value.replace(/[\s-]/g,'');S.email='';S.note=clean($('nt').value,100);S.agree=$('ag')?.checked;S.title=document.querySelector('input[name=g]:checked')?.value||S.title||''}
 
 async function phRef(date,phone){return db.collection('phlock').doc(await phHash(date,phone))}
 async function claim(date,table,ms,bid){
@@ -1198,7 +1198,7 @@ function renderStaff(){
   }
   const dlab=`${d.getMonth()+1}月${d.getDate()}日週${WK[d.getDay()]}`;
   el.innerHTML=`<div class="app"><aside class="sb"><div class="brand">Piepai<small style="display:block;font-size:10px;font-weight:500;color:#b59f88;margin-top:2px">派派青埔店</small></div>${side.map(([k,l,p])=>`<button data-sv="${k}" aria-pressed="${sview===k}">${ic(p)}<span>${l}</span></button>`).join('')}<div class="shop">Piepai Café<br><b>訂位後台</b></div></aside>
-  <section class="mn">${sview==='time'?`<label class="topnt ${NOTES.length?'has':''}"><small>備註欄</small><textarea id="ntq" placeholder="點這裡寫備註" aria-label="備註欄">${esc(NOTES.map(n=>n.text).join('\n'))}</textarea></label>`:''}<div class="top"><div class="dn"><button id="pv" aria-label="前一天">‹</button><button id="tdy" class="today" ${isToday?'aria-pressed="true"':''}>今日</button><label class="dl"><span>${dlab}</span>${(()=>{const sp=spOf(staffDate);if(sp)return sp.type==='closed'?`<em>${spLbl(sp)}${sp.reason?'・'+esc(sp.reason):''}</em>`:`<em class="sph">特別營業 ${hm(sp.from)}–${hm(sp.to)}${sp.reason?'・'+esc(sp.reason):''}</em>`;return (cfg?.closed||[]).includes(d.getDay())?'<em>公休</em>':''})()}<input type="date" id="sd" value="${staffDate}" aria-label="選擇日期"></label><button id="nx" aria-label="後一天">›</button></div>
+  <section class="mn">${sview==='time'?`<label class="topnt ${NOTES.length?'has':''}"><small>備註欄</small><textarea id="ntq" aria-label="備註欄">${esc(NOTES.map(n=>n.text).join('\n'))}</textarea></label>`:''}<div class="top"><div class="dn"><button id="pv" aria-label="前一天">‹</button><button id="tdy" class="today" ${isToday?'aria-pressed="true"':''}>今日</button><label class="dl"><span>${dlab}</span>${(()=>{const sp=spOf(staffDate);if(sp)return sp.type==='closed'?`<em>${spLbl(sp)}${sp.reason?'・'+esc(sp.reason):''}</em>`:`<em class="sph">特別營業 ${hm(sp.from)}–${hm(sp.to)}${sp.reason?'・'+esc(sp.reason):''}</em>`;return (cfg?.closed||[]).includes(d.getDay())?'<em>公休</em>':''})()}<input type="date" id="sd" value="${staffDate}" aria-label="選擇日期"></label><button id="nx" aria-label="後一天">›</button></div>
   <div class="tools"><button data-sv="time" class="tg" aria-pressed="${sview==='time'}">${ic('<rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="11" width="11" height="5" rx="1"/>')}<span>時間軸</span></button><button data-sv="list" class="tg" aria-pressed="${sview==='list'}">${ic('<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>')}<span>列表</span></button></div></div>
   ${body}${NOTEO&&sview==='time'?notesHTML():''}</section></div>`;
   el.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const k=b.dataset.sv;NFP=false;if(k==='cust'){goBook();return}sview=k;render()});
