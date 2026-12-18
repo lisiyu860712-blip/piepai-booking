@@ -13,40 +13,59 @@
 :root{--bg1:#fbeec4;--bg2:#f4d68d;--ink:#4a3323;--mute:#8a6a4f;--card:#fffdf7;--qp:#7f9c6a;--zl:#c46b4e;--ground:#8a5a3c}
 *{box-sizing:border-box;margin:0}
 html{color-scheme:light}
-body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.6 "Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:hidden;display:flex;flex-direction:column}
-main{width:100%;max-width:460px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.6 "Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:hidden;display:flex;flex-direction:column;position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;color:#a0724c}
+.deco svg{position:absolute;opacity:.32;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.deco .w{display:none}
+@media(min-width:620px){.deco .w{display:block}.deco svg{opacity:.4}}
+main{position:relative;z-index:1;width:100%;max-width:460px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 header{position:relative;padding:8px 0 18px;min-height:150px}
 header small{display:inline-block;letter-spacing:.2em;font-size:12px;color:var(--mute);background:#ffffff8c;border-radius:999px;padding:3px 12px}
 header h1{font-weight:400;font-size:40px;line-height:1.1;margin:12px 0 6px}
 header p{font-size:17px;color:var(--mute)}
 .bear{position:absolute;right:-6px;top:4px;width:118px;height:auto;transform:rotate(6deg);filter:drop-shadow(0 6px 6px #8a5a3c33)}
-.shop{position:relative;display:flex;align-items:center;gap:14px;background:var(--card);border-radius:26px;padding:20px 18px;color:inherit;text-decoration:none;box-shadow:0 10px 24px #8a5a3c26;margin-top:26px;transition:transform .15s}
-.shop:active{transform:scale(.98)}
-.shop:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.dot{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px}
-.qp .dot{background:var(--qp)}.zl .dot{background:var(--zl)}
+.shop{position:relative;background:var(--card);border-radius:26px;box-shadow:0 10px 24px #8a5a3c26;margin-top:26px}
+.shop>.main{display:flex;align-items:center;gap:14px;padding:20px 18px 14px;color:inherit;text-decoration:none;border-radius:26px 26px 0 0;transition:transform .15s}
+.shop>.main:active{transform:scale(.98)}
+.shop a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dot{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.qp .dot,.qp .go{background:var(--qp)}.zl .dot,.zl .go{background:var(--zl)}
 .txt{flex:1;min-width:0}
 .txt b{display:block;font-weight:400;font-size:22px;line-height:1.25}
 .txt span{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .txt em{font-style:normal;white-space:nowrap}
 .go{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
-.qp .go{background:var(--qp)}.zl .go{background:var(--zl)}
 .go svg{width:20px;height:20px}
-.peek{position:absolute;width:74px;height:auto;pointer-events:none;filter:drop-shadow(0 4px 4px #8a5a3c2e)}
+.shop>.tel{display:flex;align-items:center;gap:8px;margin:0 18px;padding:10px 0 14px 70px;border-top:1px dashed #e6d3bb;color:var(--mute);text-decoration:none;font-size:15px;min-height:44px}
+.qp>.tel svg{color:var(--qp)}.zl>.tel svg{color:var(--zl)}
+.tel b{font-weight:400;color:var(--ink);letter-spacing:.02em}
+.peek{position:absolute;width:74px;height:auto;pointer-events:none;filter:drop-shadow(0 4px 4px #8a5a3c2e);z-index:2}
 .qp .peek{right:64px;top:-46px}
-.zl .peek{left:auto;right:66px;top:-40px;width:70px}
-.note{text-align:center;color:var(--mute);font-size:13px;margin:22px 0 0}
-.ground{position:relative;margin-top:auto;padding-top:34px}
+.zl .peek{right:66px;top:-40px;width:70px}
+#qpc{margin-top:auto}
+.note{text-align:center;color:var(--mute);font-size:13px;margin:20px 0 auto}
+.ground{position:relative;z-index:1;margin-top:auto;padding-top:34px}
 .crew{display:flex;justify-content:center;align-items:flex-end;gap:6px;position:relative;z-index:1;margin-bottom:-14px}
 .crew img{height:86px;width:auto;filter:drop-shadow(0 4px 4px #00000022)}
 .crew img:nth-child(2){height:96px}
 .band{background:var(--ground);color:#f7e2c8;text-align:center;font-size:13px;padding:26px 16px max(18px,env(safe-area-inset-bottom));border-radius:50% 50% 0 0/26px 26px 0 0}
-.tels{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px} .tels a{display:inline-flex;align-items:center;gap:6px;min-height:40px;background:#ffffffb8;color:var(--ink);text-decoration:none;border-radius:999px;padding:8px 14px;font-size:14px;box-shadow:0 4px 10px #8a5a3c1a} .tels svg{color:var(--mute)} #qp{margin-top:auto}.tels{margin-bottom:auto} [hidden]{display:none!important}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.bear{animation:wave 3.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes wave{50%{transform:rotate(-2deg)}}}
-@media(max-width:360px){header h1{font-size:34px}.bear{width:96px}}
+@media(max-width:360px){header h1{font-size:34px}.bear{width:96px}.shop>.tel{padding-left:0}}
 </style>
 </head>
 <body>
+<div class="deco" aria-hidden="true">
+<svg viewBox="0 0 64 64" style="left:3%;top:30%;width:46px;transform:rotate(-12deg)"><path d="M10 40 L54 30 L54 44 L10 52 Z"/><path d="M10 40 L10 52"/><path d="M10 46 L54 37"/><path d="M38 24c2-5 9-5 10 0s-4 8-5 9c-1-1-6-4-5-9z"/><path d="M43 22l1-4"/></svg>
+<svg viewBox="0 0 64 64" style="right:4%;top:47%;width:44px;transform:rotate(10deg)"><path d="M12 30h36v8a18 18 0 0 1-36 0z"/><path d="M48 33q9 0 9 6t-10 6"/><path d="M20 22q-3-5 0-9t0-9M30 22q-3-5 0-9t0-9"/><path d="M8 58h44"/></svg>
+<svg viewBox="0 0 64 64" style="left:5%;top:66%;width:44px;transform:rotate(8deg)"><path d="M8 34h48a24 24 0 0 1-48 0z"/><path d="M14 34q4-8 9-3t9-3 9 3 9-3"/><path d="M46 8 L34 30M52 10 L40 30"/></svg>
+<svg class="w" viewBox="0 0 64 64" style="right:7%;top:20%;width:58px;transform:rotate(-8deg)"><ellipse cx="32" cy="48" rx="26" ry="6"/><path d="M10 44 L44 26 L52 42 Z"/><path d="M20 40q3-2 6-1M30 35q3-2 6-1"/></svg>
+<svg class="w" viewBox="0 0 64 64" style="left:9%;top:12%;width:52px;transform:rotate(6deg)"><path d="M14 28h30v6a15 15 0 0 1-30 0z"/><path d="M44 30q8 0 8 5t-9 5"/><path d="M22 20q-3-4 0-8M30 20q-3-4 0-8"/></svg>
+<svg class="w" viewBox="0 0 64 64" style="right:10%;top:72%;width:56px;transform:rotate(-14deg)"><path d="M10 40 L54 30 L54 44 L10 52 Z"/><path d="M10 46 L54 37"/><path d="M36 22c2-5 9-5 10 0s-4 8-5 9c-1-1-6-4-5-9z"/></svg>
+<svg class="w" viewBox="0 0 64 64" style="left:14%;top:44%;width:50px;transform:rotate(-6deg)"><path d="M8 34h48a24 24 0 0 1-48 0z"/><path d="M14 34q4-8 9-3t9-3 9 3 9-3"/></svg>
+<svg class="w" viewBox="0 0 64 64" style="right:16%;top:36%;width:34px"><circle cx="32" cy="32" r="4"/><path d="M32 14v8M32 42v8M14 32h8M42 32h8"/></svg>
+</div>
+
 <main>
 <header>
 <small>PIEPAI CAFÉ</small>
@@ -55,21 +74,27 @@ header p{font-size:17px;color:var(--mute)}
 <img class="bear" src="ip/bear.webp" alt="">
 </header>
 
-<a class="shop qp" href="./" id="qp">
+<div class="shop qp" id="qpc">
 <img class="peek" src="ip/chef.webp" alt="">
+<a class="main" href="./" id="qp">
 <span class="dot"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
 <span class="txt"><b>青埔店</b><span>桃園市大園區領航北路三段<em>215號</em></span></span>
 <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
 </a>
+<a class="tel" href="tel:0911567927"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><b>0911-567-927</b></a>
+</div>
 
-<a class="shop zl" href="#" id="zl">
+<div class="shop zl" id="zlc">
 <img class="peek" src="ip/baby.webp" alt="">
+<a class="main" href="#" id="zl">
 <span class="dot"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
 <span class="txt"><b>中壢店</b><span>桃園市中壢區普強里莒光路<em>89號</em></span></span>
 <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
 </a>
+<a class="tel" href="tel:034162546"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><b>03-416-2546</b></a>
+</div>
 
-<p class="note">超過 7 人或包場，請直接來電洽詢</p> <div class="tels"><a href="tel:0911567927"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>青埔 0911-567-927</a><a href="tel:034162546"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>中壢 03-416-2546</a></div>
+<p class="note">超過 7 人或包場，請直接來電洽詢</p>
 </main>
 <div class="ground">
 <div class="crew" aria-hidden="true"><img src="ip/cookie.webp" alt=""><img src="ip/boss.webp" alt=""></div>
@@ -78,7 +103,7 @@ header p{font-size:17px;color:var(--mute)}
 <script>
 /* 中壢店訂位連結 */
 var ZHONGLI_URL = 'https://script.google.com/macros/s/AKfycbwsO9hTsS1nMHGuHA6LHTLvFx4dD_ZdmspVnczw5HoHn09x4fL0_0MiWtZHqN5JE9iI/exec';
-(function(){var zl=document.getElementById('zl');if(ZHONGLI_URL)zl.href=ZHONGLI_URL;else zl.hidden=true;})();
+(function(){var zl=document.getElementById('zl');if(ZHONGLI_URL)zl.href=ZHONGLI_URL;else document.getElementById('zlc').hidden=true;})();
 </script>
 </body>
 </html>
