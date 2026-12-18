@@ -23,7 +23,7 @@ header{position:relative;padding:8px 0 18px;min-height:150px}
 header small{display:inline-block;letter-spacing:.2em;font-size:12px;color:var(--mute);background:#ffffff8c;border-radius:999px;padding:3px 12px}
 header h1{font-weight:400;font-size:40px;line-height:1.1;margin:12px 0 6px}
 header p{font-size:17px;color:var(--mute)}
-.bear{position:absolute;right:-6px;top:4px;width:118px;height:auto;transform:rotate(6deg);filter:drop-shadow(0 6px 6px #8a5a3c33)}
+.bear{position:absolute;left:192px;top:26px;width:84px;height:auto;transform:rotate(6deg);filter:drop-shadow(0 6px 6px #8a5a3c33)}
 .shop{position:relative;background:var(--card);border-radius:26px;box-shadow:0 10px 24px #8a5a3c26;margin-top:26px}
 .shop>.main{display:flex;align-items:center;gap:14px;padding:20px 18px 14px;color:inherit;text-decoration:none;border-radius:26px 26px 0 0;transition:transform .15s}
 .shop>.main:active{transform:scale(.98)}
@@ -41,6 +41,7 @@ header p{font-size:17px;color:var(--mute)}
 .tel b{font-weight:400;color:var(--ink);letter-spacing:.02em}
 .peek{position:absolute;width:74px;height:auto;pointer-events:none;filter:drop-shadow(0 4px 4px #8a5a3c2e);z-index:2}
 .od .peek{right:64px;top:-46px}
+.qp .bigbear{right:18px;top:-92px;width:92px;transform:rotate(6deg)}
 .zl .peek{right:66px;top:-40px;width:70px}
 #qpc{margin-top:auto}
 .soonmsg{color:#a0806a!important}
@@ -52,7 +53,7 @@ header p{font-size:17px;color:var(--mute)}
 .band{background:var(--ground);color:#f7e2c8;text-align:center;font-size:13px;padding:26px 16px max(18px,env(safe-area-inset-bottom));border-radius:50% 50% 0 0/26px 26px 0 0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.bear{animation:wave 3.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes wave{50%{transform:rotate(-2deg)}}}
-@media(max-width:360px){header h1{font-size:34px}.bear{width:96px}.shop>.tel{padding-left:0}}
+@media(max-width:360px){header h1{font-size:34px}.bear{left:168px;width:72px}.shop>.tel{padding-left:0}}
 </style>
 </head>
 <body>
@@ -72,10 +73,11 @@ header p{font-size:17px;color:var(--mute)}
 <small>PIEPAI CAFÉ</small>
 <h1>派派訂位</h1>
 <p>今天想去哪一家？</p>
-<img class="bear" src="ip/bear.webp" alt="">
+<img class="bear" src="ip/baby.webp" alt="">
 </header>
 
 <div class="shop qp" id="qpc">
+<img class="peek bigbear" src="ip/bear.webp" alt="">
 <div class="main" id="qp">
 <span class="dot"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
 <span class="txt"><b>青埔店<i class="tag">包場服務</i></b><span>桃園市大園區領航北路三段<em>215號</em></span><span class="soonmsg">線上訂位即將開放，請先來電預約</span></span>
@@ -96,7 +98,7 @@ header p{font-size:17px;color:var(--mute)}
 <div class="shop od" id="odc"><img class="peek" src="ip/chef.webp" alt=""> <a class="main" href="https://piepai.tw/" target="_blank" rel="noopener"> <span class="dot"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><path d="M5 20v-7.5l14-4V20"/><path d="M5 12.5l14-4"/><path d="M5 16.3l14-3.8"/><path d="M15.5 7.2c-.6-1.8.6-3.2 1.8-2.6s.9 2.3-.5 3.3"/></svg></span> <span class="txt"><b>訂購手作派／客製化蛋糕</b><span>前往派派官網 piepai.tw</span></span> <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span> </a> </div>  <p class="note">超過 7 人、包場或外燴，請直接來電洽詢</p>
 </main>
 <div class="ground">
-<div class="crew" aria-hidden="true"><img src="ip/baby.webp" alt=""><img src="ip/boss.webp" alt=""></div>
+<div class="crew" aria-hidden="true"><img src="ip/boss.webp" alt=""></div>
 <div class="band">咖啡・義大利麵・燉飯・客製化蛋糕・手作派</div>
 </div>
 <script>
