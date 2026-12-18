@@ -27,7 +27,7 @@
 
   var ready=new Promise(function(res){
     var un=auth.onAuthStateChanged(function(u){
-      if(u){un();res(u);return}
+      if(u&&!(wantStaff&&u.isAnonymous)){un();res(u);return}if(u){un();res(null);showLogin();return}
       if(wantStaff){un();res(null);showLogin();return}
       auth.signInAnonymously().catch(function(){un();res(null)});
     })});
