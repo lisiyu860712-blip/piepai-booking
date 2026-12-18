@@ -985,7 +985,7 @@ const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function ren
   el.innerHTML=`${myHTML()}${S.err?`<p class="err" style="margin-top:16px">${esc(S.err)}</p>`:''}
   <div class="blk ipb">${ipc('bear','幾位呢？')}<h2>訂位人數</h2><div class="stps">
   ${stepper('adults','大人','',1,8)}${stepper('kids','小孩','12 歲以下',0,7)}</div>
-  <div class="stp1">${stepper('chairs','兒童椅','不算入人數',0,4)}</div>
+  <div class="stp1">${stepper('chairs','兒童椅','',0,4)}</div>
   <p class="small" style="margin:10px 0 0">可接受 1–7 位訂位（含大人與小孩）</p>${size>7?'<p class="err" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>':'<p class="small" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>'}${grpHTML(size>7)}</div>
   <div class="blk ipb ipl">${ipc('baby','挑個好日子～','l')}<h2>選擇日期</h2><div class="cal"><div class="calh"><button id="pm" ${S.mo<=0?'disabled':''} aria-label="上個月">‹</button><b>${mDate.getFullYear()} 年 ${mDate.getMonth()+1} 月</b><button id="nm2" ${S.mo>=maxMo?'disabled':''} aria-label="下個月">›</button></div><div class="cg">${cells}</div></div></div>
   <div class="blk ipb">${ipc('cookie','幾點來呀？')}<h2 style="margin-bottom:4px">選擇時段</h2><p class="small" style="margin:0 0 14px">用餐遇到客滿限 <b>2 小時</b>，以訂位時間起算</p>${timeHTML}</div>${tableHTML}`;
