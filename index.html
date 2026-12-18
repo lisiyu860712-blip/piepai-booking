@@ -988,7 +988,7 @@ const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function ren
   ${S.kids?`<div class="stp1">${stepper('chairs','兒童椅','需要幾張',0,4)}</div>`:''}
   <p class="small" style="margin:10px 0 0">可接受 1–7 位訂位（含大人與小孩）</p>${size>7?'<p class="err" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>':'<p class="small" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>'}${grpHTML(size>7)}</div>
   <div class="blk ipb ipl">${ipc('baby','挑個好日子～','l')}<h2>選擇日期</h2><div class="cal"><div class="calh"><button id="pm" ${S.mo<=0?'disabled':''} aria-label="上個月">‹</button><b>${mDate.getFullYear()} 年 ${mDate.getMonth()+1} 月</b><button id="nm2" ${S.mo>=maxMo?'disabled':''} aria-label="下個月">›</button></div><div class="cg">${cells}</div></div></div>
-  <div class="blk ipb">${ipc('cookie','幾點來呀？')}<h2 style="margin-bottom:4px">選擇時段</h2><p class="small" style="margin:0 0 14px">用餐限時 2 小時，以訂位時間起算</p>${timeHTML}</div>${tableHTML}`;
+  <div class="blk ipb">${ipc('cookie','幾點來呀？')}<h2 style="margin-bottom:4px">選擇時段</h2><p class="small" style="margin:0 0 14px">用餐遇到客滿限 <b>2 小時</b>，以訂位時間起算</p>${timeHTML}</div>${tableHTML}`;
   bindMy(el);
   {const c=$('cpacct');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText('28881005553538');c.textContent='已複製'}catch(e){c.textContent='請長按帳號複製'}setTimeout(()=>{c.textContent='複製帳號'},2000)}}
   el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.st.split('|');S[k]+=+d;if(k!=='chairs'){S.time=null;S.table=null}if(!S.kids)S.chairs=0;S.chairs=Math.min(S.chairs,S.kids);render()});
@@ -1038,7 +1038,7 @@ function renderForm(el){
   <div class="fld"><label>用餐目的（選填）</label><div class="chips">${PURP.map(x=>`<button type="button" class="chip" data-p="${x}" aria-pressed="${S.purpose===x}">${x}</button>`).join('')}</div></div>
   <div class="fld"><label for="nt">備註（選填）</label><textarea id="nt" maxlength="100" placeholder="例如：需要嬰兒車空間、慶生蛋糕">${esc(S.note||'')}</textarea></div>
   <div class="rules"><h3>用餐須知</h3><ul>
-  <li>用餐時間限時 <b>2 個小時</b>，以訂位時間起計算。</li>
+  <li>用餐遇到客滿限 <b>2 小時</b>，以訂位時間起計算。</li>
   <li>座位<b>保留 10 分鐘</b>，逾時將自動取消；如需更改請提早告知店家。</li>
   <li>本店禁帶外食。但若需自備蛋糕到店內慶生享用，我們會酌收 200 元的服務費，以桌計費。</li>
   <li>每人最低消費需 1 杯飲品或是主菜 1 份，5 歲以下小朋友不用低消。</li>
@@ -1117,7 +1117,7 @@ function ticketHTML(x,note){
   <div class="tk2"><span>訂位代號</span><div class="code">${esc(x.code)}</div></div>
   <div class="tk3"><div><span>日期</span><b>${fmtD(x.date)}</b></div><div><span>時間</span><b>${hm(x.time)}</b></div><div><span>人數</span><b>${x.adults+x.kids} 位</b></div></div>
   <div class="tk4"><div><span>訂位人</span><b>${esc(x.name)} ${esc(x.title)}</b></div><div><span>手機</span><b>${esc(x.phone)}</b></div>${x.adults&&(x.kids||x.chairs)?`<div><span>明細</span><b>大人 ${x.adults}${x.kids?'・小孩 '+x.kids:''}${x.chairs?'・兒童椅 '+x.chairs:''}</b></div>`:''}<div><span>用餐時段</span><b>${hm(x.time)}–${hm(x.time+120)}</b></div><div><span>地址</span><b>桃園市大園區領航北路三段215號</b></div></div>
-  <p class="tk5">座位保留 10 分鐘，逾時將自動取消<br>如需更改或取消請聯繫店家 ${TEL}</p></div>
+  <p class="tk5">座位<b>保留 10 分鐘</b>，逾時將自動取消<br>如需更改或取消請聯繫店家 ${TEL}</p></div>
 `}
 
 // ---------- staff ----------
