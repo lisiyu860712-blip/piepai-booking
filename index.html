@@ -1027,12 +1027,13 @@ function fmtD(k){const d=parseD(k);return `${d.getMonth()+1}/${d.getDate()}（${
 function renderForm(el){
   el.innerHTML=`<div class="blk"><div class="rhead"><h2 style="margin:0">訂位資訊</h2><button id="back">修改</button></div>
   <div class="rcard"><div><span>日期</span><b>${fmtD(S.date)}</b></div><div><span>時間</span><b>${hm(S.time)}</b></div><div><span>人數</span><b>${S.adults+S.kids} 位</b></div></div>
-  <p class="small" style="margin:6px 0 0">大人 ${S.adults}${S.kids?'・小孩 '+S.kids:''}${S.chairs?'・兒童椅 '+S.chairs:''}</p><div class="stp1" style="margin-top:12px">${stepper('chairs','兒童椅','',0,4)}</div></div>
+  <p class="small" style="margin:6px 0 0">大人 ${S.adults}${S.kids?'・小孩 '+S.kids:''}${S.chairs?'・兒童椅 '+S.chairs:''}</p></div>
   <form id="f" novalidate class="blk ipb ipl">${ipc('boss','資料要填對喔','l')}<h2>聯絡資訊</h2>
   <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <div class="fld"><label for="nm">訂位人姓名</label><input id="nm" autocomplete="name" maxlength="20" value="${esc(S.name||'')}">
   <div class="radios">${['先生','小姐','其他'].map(x=>`<label><input type="radio" name="g" value="${x}" ${S.title===x?'checked':''}>${x}</label>`).join('')}</div></div>
   <div class="fld"><label for="ph">手機號碼</label><div class="tel"><span>+886</span><input id="ph" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="0912 345 678" value="${esc(S.phone||'')}"></div></div>
+  <div class="fld stp1">${stepper('chairs','兒童座椅需要數量','',0,4)}</div>
   
   
   <div class="fld"><label for="nt">備註（選填）</label><textarea id="nt" maxlength="100">${esc(S.note||'')}</textarea></div>
