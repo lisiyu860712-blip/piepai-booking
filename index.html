@@ -956,7 +956,7 @@ async function adopt(b){if(!b||!b._u||!isStaff)return;try{
 const TEL='<br><a class="telb" href="tel:0911567927" aria-label="撥打青埔店電話"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>0911-567-927</a>';
 const PURP=['生日慶祝','家庭聚餐','朋友聚會','約會','商務','其他'];
 function bar(on,txt,label,fn,dis){const b=$('bar');b.hidden=!on;if(!on)return;$('barTxt').innerHTML=txt;const bt=$('barBtn');bt.textContent=label;bt.disabled=!!dis;bt.onclick=fn}
-const PAUSED=true;/* 暫停線上訂位：開放時改成 false */ function renderBook(){
+const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function renderBook(){
   const el=$('book');
   if(!cfg||PAUSED){bar(false);el.innerHTML=PAUSED?'<div class="empty">青埔店線上訂位即將開放<br>請來電 <a href="tel:0911567927">0911-567-927</a> 預約</div>':'<div class="empty">線上訂位尚未開放，歡迎直接到店。</div>';return}
   if(S.step===3){bar(false);el.innerHTML=doneHTML();$('again').onclick=()=>{Object.assign(S,{step:1,time:null,table:null,date:null,done:null,agree:false});render()};return}
