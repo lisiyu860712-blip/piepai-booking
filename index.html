@@ -999,7 +999,7 @@ const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function ren
   const ready=size<=7&&S.date&&S.time!=null&&S.table;
   bar(true,ready?`<b>${fmtD(S.date)} ${hm(S.time)}</b>${size} 位`:`<b>${size} 位</b>${S.date?fmtD(S.date)+'・請選時段':'請選擇日期與時段'}`,'下一步',()=>{S.step=2;S.err='';render();scrollTo(0,0)},!ready);
 }
-function stepper(k,l,sub,mn,mx){const v=S[k];return `<div class="stp"><div><b>${l}</b>${sub?`<small>${sub}</small>`:''}</div><div class="stc"><button type="button" data-st="${k}|-1" ${v<=mn?'disabled':''} aria-label="減少${l}">−</button><output aria-live="polite">${v}</output><button type="button" data-st="${k}|1" ${v>=mx||(k==='chairs'&&v>=S.kids)||((k==='adults'||k==='kids')&&S.adults+S.kids>=8)?'disabled':''} aria-label="增加${l}">+</button></div></div>`}
+function stepper(k,l,sub,mn,mx){const v=S[k];return `<div class="stp"><div><b>${l}</b>${sub?`<small>${sub}</small>`:''}</div><div class="stc"><button type="button" data-st="${k}|-1" ${v<=mn?'disabled':''} aria-label="減少${l}">−</button><output aria-live="polite">${v}</output><button type="button" data-st="${k}|1" ${v>=mx||(k==='chairs'&&v>=S.kids)||((k==='adults'||k==='kids')&&S.adults+S.kids>=7)?'disabled':''} aria-label="增加${l}">+</button></div></div>`}
 let my=[];
 const grpHTML=open=>`<details class="grp" ${window.GRPO?'open':''} ontoggle="window.GRPO=this.open"><summary class="grph">10 個座位（含）以上訂位<u>看這裡</u></summary><ul>
   <li>一個座位低消 <b>$400</b></li><li>需先付訂金 <b>$1,000</b>（當天可以折抵）</li><li>國小生酌收 <b>$100</b></li><li>5 歲以下免費</li></ul>
