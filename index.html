@@ -985,13 +985,13 @@ const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function ren
   el.innerHTML=`${myHTML()}${S.err?`<p class="err" style="margin-top:16px">${esc(S.err)}</p>`:''}
   <div class="blk ipb">${ipc('bear','幾位呢？')}<h2>訂位人數</h2><div class="stps">
   ${stepper('adults','大人','',1,8)}${stepper('kids','小孩','12 歲以下',0,7)}</div>
-  ${S.kids?`<div class="stp1">${stepper('chairs','兒童椅','需要幾張',0,4)}</div>`:''}
+  <div class="stp1">${stepper('chairs','兒童椅','不算入人數',0,4)}</div>
   <p class="small" style="margin:10px 0 0">可接受 1–7 位訂位（含大人與小孩）</p>${size>7?'<p class="err" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>':'<p class="small" style="margin:4px 0 0">＊超過 7 人的訂位或包場（品樂空間），請直接與店家聯繫。'+TEL+'</p>'}${grpHTML(size>7)}</div>
   <div class="blk ipb ipl">${ipc('baby','挑個好日子～','l')}<h2>選擇日期</h2><div class="cal"><div class="calh"><button id="pm" ${S.mo<=0?'disabled':''} aria-label="上個月">‹</button><b>${mDate.getFullYear()} 年 ${mDate.getMonth()+1} 月</b><button id="nm2" ${S.mo>=maxMo?'disabled':''} aria-label="下個月">›</button></div><div class="cg">${cells}</div></div></div>
   <div class="blk ipb">${ipc('cookie','幾點來呀？')}<h2 style="margin-bottom:4px">選擇時段</h2><p class="small" style="margin:0 0 14px">用餐遇到客滿限 <b>2 小時</b>，以訂位時間起算</p>${timeHTML}</div>${tableHTML}`;
   bindMy(el);
   {const c=$('cpacct');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText('28881005553538');c.textContent='已複製'}catch(e){c.textContent='請長按帳號複製'}setTimeout(()=>{c.textContent='複製帳號'},2000)}}
-  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.st.split('|');S[k]+=+d;if(k!=='chairs'){S.time=null;S.table=null}if(!S.kids)S.chairs=0;S.chairs=Math.min(S.chairs,S.kids);render()});
+  el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.st.split('|');S[k]+=+d;if(k!=='chairs'){S.time=null;S.table=null}render()});
   $('pm').onclick=()=>{S.mo--;render()};$('nm2').onclick=()=>{S.mo++;render()};
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.date=b.dataset.d;S.time=null;S.table=null;S.err='';render()});
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.time=+b.dataset.t;const ft=freeTables(S.date,S.time,S.adults+S.kids,null,offSet(S.date));S.table=ft[0]?.id||null;render()});
@@ -999,7 +999,7 @@ const PAUSED=false;/* 暫停線上訂位：開放時改成 false */ function ren
   const ready=size<=7&&S.date&&S.time!=null&&S.table;
   bar(true,ready?`<b>${fmtD(S.date)} ${hm(S.time)}</b>${size} 位`:`<b>${size} 位</b>${S.date?fmtD(S.date)+'・請選時段':'請選擇日期與時段'}`,'下一步',()=>{S.step=2;S.err='';render();scrollTo(0,0)},!ready);
 }
-function stepper(k,l,sub,mn,mx){const v=S[k];return `<div class="stp"><div><b>${l}</b>${sub?`<small>${sub}</small>`:''}</div><div class="stc"><button type="button" data-st="${k}|-1" ${v<=mn?'disabled':''} aria-label="減少${l}">−</button><output aria-live="polite">${v}</output><button type="button" data-st="${k}|1" ${v>=mx||(k==='chairs'&&v>=S.kids)||((k==='adults'||k==='kids')&&S.adults+S.kids>=7)?'disabled':''} aria-label="增加${l}">+</button></div></div>`}
+function stepper(k,l,sub,mn,mx){const v=S[k];return `<div class="stp"><div><b>${l}</b>${sub?`<small>${sub}</small>`:''}</div><div class="stc"><button type="button" data-st="${k}|-1" ${v<=mn?'disabled':''} aria-label="減少${l}">−</button><output aria-live="polite">${v}</output><button type="button" data-st="${k}|1" ${v>=mx||((k==='adults'||k==='kids')&&S.adults+S.kids>=7)?'disabled':''} aria-label="增加${l}">+</button></div></div>`}
 let my=[];
 const grpHTML=open=>`<details class="grp" ${window.GRPO?'open':''} ontoggle="window.GRPO=this.open"><summary class="grph">10 個座位（含）以上訂位<u>看這裡</u></summary><ul>
   <li>一個座位低消 <b>$400</b></li><li>需先付訂金 <b>$1,000</b>（當天可以折抵）</li><li>國小生酌收 <b>$100</b></li><li>5 歲以下免費</li></ul>
