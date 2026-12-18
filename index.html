@@ -100,7 +100,7 @@
   window.PPFB={auth:auth,fs:fs};
 })();
 </script>
-</head><body>
+<style id="qpstyle"> body:not(.stf){--berry:#6f8f5a;--berry2:#55744a;--butter:#f3c44f;--ink:#4a3323;--mute:#8a6a4f;--line:#efdcbc;--soft:#fbf1dc;--bg:#fffdf7;--ok:#4f8a5b;--warn:#c0573f;color-scheme:light;background:linear-gradient(180deg,#fbeec4 0,#f6dc96 60%,#f2d080) fixed;color:var(--ink);font-family:"Huninn","PingFang TC","Noto Sans TC",system-ui,sans-serif} body:not(.stf) .ipc{display:none!important} body:not(.stf) .ipl>h2{padding-left:0!important} body:not(.stf) header{background:transparent} body:not(.stf) .cover,body:not(.stf) .cover .covin{background:#f7d978!important} body:not(.stf) .cover{height:clamp(120px,26vw,180px)} body:not(.stf) .cover .covart{color:#8a5a3c;opacity:.55} body:not(.stf) .covtxt small{color:#8a5a3c} body:not(.stf) .covtxt span{color:#4a3323} body:not(.stf) .logo{background:#6f8f5a;color:#fff6dc;border-color:#fbeec4;box-shadow:0 6px 14px #8a5a3c33} body:not(.stf) .name h1{color:#4a3323} body:not(.stf) .name h1 .br{color:#6f8f5a} body:not(.stf) .hours{border-bottom:0} body:not(.stf) #book .blk,body:not(.stf) #book .ticket,body:not(.stf) #book>.done{background:#fffdf7;border:0;border-radius:24px;padding:20px 18px;margin:16px 0;box-shadow:0 8px 22px #8a5a3c1f} body:not(.stf) .blk h2{font-weight:400;font-size:20px;color:#4a3323} body:not(.stf) .chip{border-radius:999px;border-color:#efdcbc;background:#fffaf0} body:not(.stf) .chip[aria-pressed=true],body:not(.stf) .cg button[aria-pressed=true]{background:#6f8f5a;border-color:#6f8f5a;color:#fff} body:not(.stf) .btn{background:#6f8f5a;color:#fff;border-radius:999px} body:not(.stf) .btn.alt{background:transparent;color:#4a3323;border:1.5px solid #e6cfa6} body:not(.stf) .rules,body:not(.stf) .note,body:not(.stf) .sum{background:#fbf1dc;border-radius:16px} body:not(.stf) .bar{background:#fffdf7;border-top:0;box-shadow:0 -6px 20px #8a5a3c22} body:not(.stf) header nav{border-color:#e6cfa6;background:#fffdf7} body:not(.stf) header nav button[aria-pressed=true]{background:#4a3323;color:#fff6dc} body:not(.stf) input,body:not(.stf) select,body:not(.stf) textarea{background:#fffaf0;border-color:#efdcbc;color:#4a3323} </style></head><body>
 <title>Piepai 派派青埔店訂位</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@500;600;700&family=Huninn&display=swap" rel="stylesheet">
@@ -1005,7 +1005,7 @@ const grpHTML=open=>`<div class="grp"><div class="grph">10 個座位（含）以
   <li>一個座位低消 <b>$400</b></li><li>需先付訂金 <b>$1,000</b>（當天可以折抵）</li><li>國小生酌收 <b>$100</b></li><li>5 歲以下免費</li></ul>
   <div class="bank"><div><span>匯款銀行</span><b>812 台新銀行</b></div><div><span>戶名</span><b>廖○雅</b></div><div><span>匯款帳號</span><b class="acct">28881005553538</b></div><button type="button" class="chip" id="cpacct">複製帳號</button></div>
   <p class="small" style="margin:8px 0 0">匯款完請回傳<b>帳號末五碼</b>，以保留座位。</p></div>`;
-const ipc=(k,say,cls='')=>`<span class="ipc ${cls}" aria-hidden="true">${say?`<em>${say}</em>`:''}<img src="${(window.PPIP||{})[k]||''}" alt=""></span>`;
+const ipc=()=>'';
 const codeOf=id=>String(id).slice(-6).toUpperCase();
 function myHTML(){const td=ds(new Date());const up=my.filter(x=>x.date>=td&&!(x.date===td&&x.m+120<nowM())&&!(x.status==='cancelled'&&x.changedAt&&Date.now()-new Date(x.changedAt).getTime()>3600000)).sort((a,b)=>(a.date+hm(a.m)).localeCompare(b.date+hm(b.m)));
   if(!up.length)return '';
