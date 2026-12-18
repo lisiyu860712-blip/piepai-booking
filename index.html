@@ -73,7 +73,7 @@
       '<input id="ppem" type="email" autocomplete="username" placeholder="Email" required style="font:inherit;font-size:16px;padding:12px 14px;border:1px solid #e7d8c6;border-radius:12px;background:#fff">'+
       '<input id="pppw" type="password" autocomplete="current-password" placeholder="密碼（至少 6 碼）" required minlength="6" style="font:inherit;font-size:16px;padding:12px 14px;border:1px solid #e7d8c6;border-radius:12px;background:#fff">'+
       '<button id="ppgo" style="font:inherit;font-size:17px;min-height:48px;border:0;border-radius:999px;background:#8f7d6d;color:#fff;cursor:pointer">登入</button>'+
-      '<button type="button" id="ppnew" style="font:inherit;font-size:14px;border:0;background:none;color:#7d6b5d;cursor:pointer;text-decoration:underline">第一次使用？建立店員帳號</button>'+
+      
       '<button type="button" id="ppfg" style="font:inherit;font-size:14px;border:0;background:none;color:#7d6b5d;cursor:pointer;text-decoration:underline">忘記密碼</button>'+'<div id="ppmsg" style="font-size:14px;color:#a3392a;min-height:1.2em;word-break:break-all"></div>'+
       '<a href="./" style="font-size:14px;color:#7d6b5d;text-align:center">回到訂位頁</a></form></div>');
       document.body.appendChild(box);var m=box.querySelector('#ppmsg');if(msg)m.textContent=msg;
@@ -81,7 +81,7 @@
       var err=function(e){var c=e&&e.code||'';m.textContent=/invalid|wrong|not-found|credential/.test(c)?'Email 或密碼不正確':/email-already/.test(c)?'這個 Email 已經建立過帳號，請直接登入':/weak/.test(c)?'密碼至少 6 碼':/too-many/.test(c)?'嘗試太多次，請稍後再試':'登入失敗：'+(e&&e.message||'')};
       box.querySelector('form').onsubmit=function(ev){ev.preventDefault();m.textContent='登入中…';var c=cred();
         auth.signInWithEmailAndPassword(c[0],c[1]).then(function(){location.reload()}).catch(err)};
-      box.querySelector('#ppfg').onclick=function(){var em=cred()[0];if(!em){m.textContent='請先填 Email，再按一次「忘記密碼」';return}auth.languageCode='zh-TW';auth.sendPasswordResetEmail(em).then(function(){m.style.color='#2f6b3a';m.textContent='已寄出重設密碼信，請到信箱點連結設定新密碼'}).catch(err)};box.querySelector('#ppnew').onclick=function(){var c=cred();if(!c[0]||c[1].length<6){m.textContent='請先填 Email 和至少 6 碼的密碼，再按一次';return}
+      box.querySelector('#ppfg').onclick=function(){var em=cred()[0];if(!em){m.textContent='請先填 Email，再按一次「忘記密碼」';return}auth.languageCode='zh-TW';auth.sendPasswordResetEmail(em).then(function(){m.style.color='#2f6b3a';m.textContent='已寄出重設密碼信，請到信箱點連結設定新密碼'}).catch(err)};var _nb=box.querySelector('#ppnew');if(_nb)_nb.onclick=function(){var c=cred();if(!c[0]||c[1].length<6){m.textContent='請先填 Email 和至少 6 碼的密碼，再按一次';return}
         m.textContent='建立中…';auth.createUserWithEmailAndPassword(c[0],c[1]).then(function(){location.reload()}).catch(err)};
     };
     document.body?go():document.addEventListener('DOMContentLoaded',go)}
