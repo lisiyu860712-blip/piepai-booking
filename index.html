@@ -599,6 +599,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .tbch{font-family:var(--serif);letter-spacing:.06em}
 .pmsel{background:var(--ink);box-shadow:none;letter-spacing:.1em;font-weight:500}
 .shortb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fbe6e1;color:#a8402c;font-size:12px;font-style:normal;font-weight:700;vertical-align:middle}
+.cd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cd.dragging{z-index:60;opacity:.93;box-shadow:0 14px 34px #0004!important;pointer-events:none;transition:none!important;cursor:grabbing}
+.dglab{position:absolute;right:8px;top:8px;z-index:2;background:#3a2e26;color:#fff;padding:5px 12px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap}.dglab.bad{background:#c0492f}
+.paystep{margin:0 0 16px;padding:12px 14px 12px 34px;background:#f7efe4;border-radius:12px;font-size:15px;line-height:1.8}
+.payh{margin:18px 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}.payh b{background:#c0492f;color:#fff;border-radius:999px;padding:1px 10px;font-size:14px}.payh.done b{background:#4f7a4a}
+.pay5{display:flex;flex-direction:column;align-items:center;font-size:24px;font-weight:800;letter-spacing:.06em;min-width:86px}.pay5 small{font-size:11px;font-weight:500;letter-spacing:0;opacity:.6}
+.payi{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.paym{font-size:14px;font-weight:600}.paym.ok{color:#3f7a3a}.paym.no{color:#b5452f}
+.payact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.payst{font-style:normal;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#fbe6e1;color:#a8402c}.payst.ok{background:#e3f0df;color:#3f7a3a}
+.payr.ok{opacity:.75!important}
 .nfwarn{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fbe6e1;color:#a8402c;font-size:14px;font-weight:600}.nfok2{margin:6px 0 0;color:var(--mute,#8b7a6c);font-size:13px}
 .pmband{background:light-dark(#a8875a14,#a8875a22);border-color:var(--cafe)}
 .pmbar{border:1px solid var(--ink)}
@@ -1133,7 +1141,7 @@ let reqs=[],local=[],unsubReq=null,ALLB=[],GH={};
 const ghOf=b=>b.phone&&GH[b.phone]?GH[b.phone]:null;
 const ghBadge=b=>{const g=ghOf(b);if(!g)return '';const t=[];if(g.visit)t.push(`來店 ${g.visit} 次`);if(g.cancel)t.push(`取消 ${g.cancel}`);if(g.noshow)t.push(`未到 ${g.noshow}`);return t.join('・')};
 function combine(){const ov={};for(const b of local)ov[b.id]=b;
-  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;return r});
+  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;if(o.m!=null&&o.time){r.m=o.m;r.time=o.time}return r});
   ALLB=[...online,...local.filter(isLocal)].filter(b=>!b.removed).map(b=>b.blocks?{...b,blocks:normBl(b.blocks)}:b);
   GH=Object.create(null);const td=ds(new Date());for(const b of ALLB){const ph=b.phone;if(typeof ph!=='string'||!/^\d{8,12}$/.test(ph))continue;const g=GH[ph]||(GH[ph]={visit:0,cancel:0,noshow:0,total:0,last:''});g.total++;if(b.status==='arrived'||b.status==='cleared'||(b.status==='booked'&&b.date<td&&false))g.visit++;if(b.status==='cancelled')g.cancel++;if(b.status==='noshow')g.noshow++;if((b.status==='arrived'||b.status==='cleared')&&b.date>g.last)g.last=b.date}
   bookings=ALLB.filter(b=>b.date===staffDate).sort((a,b)=>a.m-b.m);safeRender();
@@ -1218,7 +1226,7 @@ function renderStaff(){
   bindNotes();
   if($('walk'))$('walk').onclick=()=>{PM=null;if(sview!=='time')sview='time';nfReset();NFP=true;render()};
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const t=b.textContent;b.textContent='處理中…';await setStatus(b.dataset.id,b.dataset.s);if(b.isConnected){b.disabled=false;b.textContent=t}});
-  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}openCard(c.dataset.card)});
+  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(Date.now()-DRAGJUST<500)return;if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}openCard(c.dataset.card)});
   el.querySelectorAll('.lane').forEach(l=>l.onclick=e=>{const id=l.parentElement.dataset.row;if(PM){pmToggle(id);return}const r=l.getBoundingClientRect();const m=Math.min(Math.max(OPEN+Math.floor((e.clientX-r.left)/PX/STEP)*STEP,OPEN),LAST);const tab=staffDate===ds(new Date())&&m<=nowM()+30?'walk':'resv';if(!NFP){nfReset(tab);NFP=true}NF.m=m;NF.table=id;NF.tap=id;NF.err='';render()});
   el.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>pmToggle(x.dataset.pt));
   el.querySelectorAll('[data-rsz]').forEach(h=>{const card=h.closest('.cd');const U=STEP*PX;let x0=null,w0=0,n=0;
@@ -1466,6 +1474,51 @@ function bindMenu(){
 }
 function showMenu(){if(!MENU.length)return;openModal(`<h2 style="margin:0 0 12px">菜單</h2><div class="mnview">${MENU.map(m=>/pdf/.test(m.type||'')?`<a class="mnpdf" href="${esc(m.url)}" target="_blank" rel="noopener">開啟 PDF 菜單<small>${esc(m.name||'')}</small></a>`:`<img src="${esc(m.url)}" alt="菜單" loading="lazy">`).join('')}</div><a class="btn igb" href="https://www.instagram.com/piepai_qingpu/" target="_blank" rel="noopener">IG 看當日甜點與現貨蛋糕　@piepai_qingpu</a>`);$('mbox').classList.add('wide')}
 let PM=null;
+let DRAG=null,DRAGPEND=false,DRAGJUST=0;
+function dragSetup(){if(window.__dragOn)return;window.__dragOn=1;
+  const xy=e=>{const t=e.touches?.[0]||e.changedTouches?.[0]||e;return [t.clientX,t.clientY]};
+  document.addEventListener('pointerdown',e=>{const c=e.target.closest('.cd[data-card]');if(!c||PM||e.button>0||e.target.closest('button,a,input,select'))return;
+    const b=bookings.find(x=>x.id===c.dataset.card);if(!b||(b.status!=='booked'&&b.status!=='arrived'))return;
+    const d={c,b,x0:e.clientX,y0:e.clientY,dx:0,dy:0,on:false,touch:e.pointerType!=='mouse'};DRAG=d;
+    if(d.touch)d.t=setTimeout(()=>{if(DRAG===d)dragStart(d)},350)});
+  const mv=e=>{const d=DRAG;if(!d)return;const[x,y]=xy(e),dx=x-d.x0,dy=y-d.y0;
+    if(!d.on){if(Math.hypot(dx,dy)>8){if(d.touch){clearTimeout(d.t);DRAG=null;return}dragStart(d)}else return}
+    if(e.cancelable&&e.type==='touchmove')e.preventDefault();d.dx=dx;d.dy=dy;dragMove(d,x,y)};
+  document.addEventListener('pointermove',mv);document.addEventListener('touchmove',mv,{passive:false});
+  const end=e=>{const d=DRAG;if(!d)return;clearTimeout(d.t);DRAG=null;if(!d.on)return;DRAGJUST=Date.now();dragEnd(d)};
+  document.addEventListener('pointerup',end);document.addEventListener('touchend',end);
+  document.addEventListener('pointercancel',()=>{const d=DRAG;if(d&&!d.on){clearTimeout(d.t);DRAG=null}});
+  document.addEventListener('contextmenu',e=>{if(DRAG)e.preventDefault()});
+}
+function dragStart(d){d.on=true;d.c.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  d.lab=document.createElement('div');d.lab.className='dglab';d.c.appendChild(d.lab);dragMove(d,d.x0,d.y0)}
+function dragTarget(d,x,y){const b=d.b,o=(cfg.tables||[]).map(t=>t.id),cur=ordT(tIds(b));
+  const dt=Math.round(d.dx/PX/STEP)*STEP,nm=Math.min(Math.max(b.m+dt,OPEN),LAST);
+  const row=document.elementsFromPoint(x,y).map(el=>el.closest&&el.closest('.tr[data-row]')).find(Boolean);
+  let sh=0;if(row){sh=o.indexOf(row.dataset.row)-o.indexOf(cur[0])}
+  const ids=cur.map(id=>o[o.indexOf(id)+sh]);if(ids.some(v=>v==null))return {nm,ids:null};
+  const nb=dgBlocks(b,nm);const fr=new Set(freeSingles(b.date,null,b.id,nb).map(t=>t.id));
+  return {nm,ids,ok:ids.every(i=>fr.has(i)),same:nm===b.m&&ids.join('+')===cur.join('+')}}
+function dgBlocks(b,nm){const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);return bl.map(x=>x+nm-b.m).filter(x=>x<CLOSE)}
+function dragMove(d,x,y){d.c.style.transform=`translate(${d.dx}px,${d.dy}px)`;const t=dragTarget(d,x,y);d.tg=t;
+  d.lab.textContent=t.ids?`${hm(t.nm)}・${t.ids.join('＋')} 號桌${t.ok||t.same?'':'（有人）'}`:'超出範圍';d.lab.classList.toggle('bad',!t.ids||(!t.ok&&!t.same))}
+function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remove('dragging');d.lab?.remove();
+  if(!t||t.same||!t.ids){render();return}
+  if(!t.ok){render();flash('那個位置已經有訂位，無法移過去');return}
+  const cur=ordT(tIds(b)),tc=t.nm!==b.m;render();
+  openModal(`<h3 style="margin:0 0 10px">移動訂位</h3><p style="margin:0 0 8px"><b>${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}</b>・${party(b)} 位</p>
+  <p style="margin:0 0 4px">原本：${esc(b.time)}・${esc(cur.join('＋'))} 號桌</p><p style="margin:0 0 10px">改為：<b>${hm(t.nm)}・${esc(t.ids.join('＋'))} 號桌</b></p>
+  ${tc?`<p class="nfwarn">⚠ 時間從 ${esc(b.time)} 改到 ${hm(t.nm)}，請記得通知客人${b.phone?' '+esc(b.phone):''}</p>`:''}
+  <p class="err" id="dge"></p><div style="display:flex;gap:10px;margin-top:12px"><button type="button" class="btn alt" id="dgno" style="flex:1">取消</button><button type="button" class="btn" id="dgok" style="flex:1">確定移動</button></div>`);
+  $('dgno').onclick=()=>closeModal();
+  $('dgok').onclick=async()=>{const k=$('dgok');k.disabled=true;k.textContent='移動中…';const r=await dgMove(b,t.nm,t.ids);if(r){$('dge').textContent=r;k.disabled=false;k.textContent='確定移動';return}closeModal();render()}}
+async function dgMove(b,nm,ids){const nb=dgBlocks(b,nm),nt=ids.join('+');if(!nb.length)return '時間超出營業時間';
+  await adopt(b);
+  if(!await claim(b.date,nt,nb,b.id))return '那個位置剛被占用，請再試一次';
+  const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
+  for(const tid of tIds(b))for(const m of (b.blocks||[]))if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
+  try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb}))(b):{date:b.date,status:b.status,override:true,blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
+  return null}
 function pmSeats(){const by=Object.fromEntries((cfg.tables||[]).map(t=>[t.id,t]));return PM.sel.reduce((a,i)=>a+(by[i]?.seats||0),0)}
 function startWalk(tid,m){
   if(m==null){m=Math.max(OPEN,Math.floor(nowM()/STEP)*STEP);if(staffDate!==ds(new Date()))m=OPEN;m=Math.min(m,LAST)}
@@ -1622,6 +1675,7 @@ function bindSettings(){
 let view='book';
 function safeRender(){if(view==='book'&&S.step===2)return;if(document.activeElement?.closest?.('#setf,#nf,.nfsrch,#ntf,.topnt'))return;render()}
 function render(){
+  dragSetup();if(DRAG&&DRAG.on){DRAGPEND=true;return}
   {const mb=$('menub');if(mb){mb.hidden=true;mb.onclick=showMenu}}
   $('loading').hidden=true;
   $('book').hidden=view!=='book';$('staff').hidden=view!=='staff';
@@ -1639,7 +1693,18 @@ function bindNotes(){
   if(NOTEO&&!window.__ntOut){window.__ntOut=e=>{if(!NOTEO)return;if(e.target.closest('.ntpop2,#ntc1,#ntc2'))return;NOTEO=false;render()};document.addEventListener('pointerdown',window.__ntOut,true)}
 }
 let sprSub=null; let PAYS=[],paySub=null,MYPAY=[];const paidOK=(ph,d)=>!!ph&&[...PAYS,...MYPAY].some(p=>p.ok&&p.phone===ph&&p.date===d);
-function rmList(){if(!MYPAY.length)return '';return '<div class="rmst">'+[...MYPAY].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).map(p=>`<div class="rmsi ${p.ok?'ok':''}"><span>${esc(p.date||'')}・末五碼 ${esc(p.last5||'')}</span><b>${p.ok?'核對成功 ✓':'核對中'}</b></div>`).join('')+'</div>'} function watchPays(){paySub=db.collection('remits').orderBy('at','desc').limit(300).onSnapshot(q=>{PAYS=q.docs.map(d=>({id:d.id,...d.data()}));if(view==='staff')safeRender()},e=>{})} function payHTML(){const n=PAYS.filter(p=>!p.ok).length;return `<div class="panel"><h2 style="margin:0 0 4px">匯款核對</h2><p class="small" style="margin:0 0 14px">客人匯款後填的帳號末五碼，核對完按「核對完成」。${n?`目前有 <b>${n}</b> 筆待核對。`:''}</p>${PAYS.length?PAYS.map(p=>{const t=new Date(p.at);return `<div class="payr ${p.ok?'ok':''}"><div class="pay5">${esc(p.last5)}</div><div class="payi"><b>${esc(p.name)}</b><span><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>${p.date?'・用餐 '+esc(p.date):''}</span><small>送出 ${t.getMonth()+1}/${t.getDate()} ${pad2(t.getHours())}:${pad2(t.getMinutes())}</small></div><button type="button" class="btn ${p.ok?'alt':''}" data-payok="${esc(p.id)}" data-v="${p.ok?0:1}">${p.ok?'已核對 ✓':'核對完成'}</button></div>`}).join(''):'<p class="empty">目前沒有匯款資料</p>'}</div>`} document.addEventListener('click',async e=>{const b=e.target.closest('[data-payok]');if(!b)return;b.disabled=true;try{await db.collection('remits').doc(b.dataset.payok).update({ok:b.dataset.v==='1'})}catch(err){flash('更新失敗，請再試一次');b.disabled=false}}); document.addEventListener('input',e=>{const m={rmn:'n',rmp:'p',rmd:'d',rm5:'c'}[e.target.id];if(m){window.RM=window.RM||{};window.RM[m]=e.target.value}}); document.addEventListener('click',async e=>{if(!e.target.closest('#rmsend'))return;const R=window.RM||{};const n=(R.n||'').trim(),p=(R.p||'').replace(/\D/g,''),c=(R.c||'').replace(/\D/g,''),d=R.d||'';const er=$('rme');if(!n){er.textContent='請填訂位人姓名';return}if(!/^09\d{8}$/.test(p)){er.textContent='請填正確的手機號碼（09 開頭 10 碼）';return}if(!d){er.textContent='請選擇用餐日期';return}if(d<ds(new Date())){er.textContent='用餐日期不能選過去的日期';return}if(!/^\d{5}$/.test(c)){er.textContent='末五碼要是 5 個數字';return}const bt=$('rmsend');bt.disabled=true;er.textContent='';try{const au=window.PPFB&&window.PPFB.auth.currentUser;{const rec={name:n,phone:p,date:d,last5:c,at:new Date().toISOString(),uid:au?au.uid:''};let okd=false;for(let i=1;i<=3&&!okd;i++){try{await db.collection('remits').doc(rec.uid+'_'+i).set(rec);okd=true}catch(z){}}if(!okd)throw new Error('limit')}window.RMDONE=1;window.RM={};window.GRPO=true;render()}catch(x){er.textContent='送出失敗，請稍後再試或直接來電';bt.disabled=false}});
+function rmList(){if(!MYPAY.length)return '';return '<div class="rmst">'+[...MYPAY].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).map(p=>`<div class="rmsi ${p.ok?'ok':''}"><span>${esc(p.date||'')}・末五碼 ${esc(p.last5||'')}</span><b>${p.ok?'核對成功 ✓':'核對中'}</b></div>`).join('')+'</div>'} function watchPays(){paySub=db.collection('remits').orderBy('at','desc').limit(300).onSnapshot(q=>{PAYS=q.docs.map(d=>({id:d.id,...d.data()}));if(view==='staff')safeRender()},e=>{})} function payHTML(){const wait=PAYS.filter(p=>!p.ok),done=PAYS.filter(p=>p.ok);
+  const bk=p=>(ALLB||[]).filter(x=>x.phone===p.phone&&x.date===p.date&&x.status!=='cancelled'&&!x.removed);
+  const row=p=>{const t=new Date(p.at),m=bk(p);return `<div class="payr ${p.ok?'ok':''}">
+    <div class="pay5"><small>末五碼</small>${esc(p.last5)}</div>
+    <div class="payi"><b>${esc(p.name)}</b><span>手機 <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>${p.date?'　用餐 '+esc(p.date):''}</span>
+    ${m.length?`<span class="paym ok">✓ 找到訂位：${m.map(x=>esc(x.time)+' '+esc(x.name||'')+esc(x.title||'')+' '+party(x)+'位').join('、')}</span>`:`<span class="paym no">⚠ 找不到同手機、同日期的訂位</span>`}
+    <small>送出 ${t.getMonth()+1}/${t.getDate()} ${pad2(t.getHours())}:${pad2(t.getMinutes())}</small></div>
+    <div class="payact"><em class="payst ${p.ok?'ok':''}">${p.ok?'已核對 ✓':'待核對'}</em><button type="button" class="btn ${p.ok?'alt':''}" data-payok="${esc(p.id)}" data-v="${p.ok?0:1}">${p.ok?'改回待核對':'核對完成'}</button></div></div>`};
+  return `<div class="panel"><h2 style="margin:0 0 4px">匯款核對</h2>
+  <ol class="paystep"><li>對照銀行入帳的<b>末五碼</b>與金額</li><li>確認下方有「✓ 找到訂位」</li><li>按<b>「核對完成」</b>→ 客人頁顯示「核對成功」，訂位卡出現<b>「已付訂金」</b></li></ol>
+  <h3 class="payh">待核對 <b>${wait.length}</b> 筆</h3>${wait.length?wait.map(row).join(''):'<p class="empty">沒有待核對的匯款</p>'}
+  <h3 class="payh done">已核對 <b>${done.length}</b> 筆</h3>${done.length?done.map(row).join(''):'<p class="empty">還沒有已核對的匯款</p>'}</div>`} document.addEventListener('click',async e=>{const b=e.target.closest('[data-payok]');if(!b)return;b.disabled=true;try{await db.collection('remits').doc(b.dataset.payok).update({ok:b.dataset.v==='1'})}catch(err){flash('更新失敗，請再試一次');b.disabled=false}}); document.addEventListener('input',e=>{const m={rmn:'n',rmp:'p',rmd:'d',rm5:'c'}[e.target.id];if(m){window.RM=window.RM||{};window.RM[m]=e.target.value}}); document.addEventListener('click',async e=>{if(!e.target.closest('#rmsend'))return;const R=window.RM||{};const n=(R.n||'').trim(),p=(R.p||'').replace(/\D/g,''),c=(R.c||'').replace(/\D/g,''),d=R.d||'';const er=$('rme');if(!n){er.textContent='請填訂位人姓名';return}if(!/^09\d{8}$/.test(p)){er.textContent='請填正確的手機號碼（09 開頭 10 碼）';return}if(!d){er.textContent='請選擇用餐日期';return}if(d<ds(new Date())){er.textContent='用餐日期不能選過去的日期';return}if(!/^\d{5}$/.test(c)){er.textContent='末五碼要是 5 個數字';return}const bt=$('rmsend');bt.disabled=true;er.textContent='';try{const au=window.PPFB&&window.PPFB.auth.currentUser;{const rec={name:n,phone:p,date:d,last5:c,at:new Date().toISOString(),uid:au?au.uid:''};let okd=false;for(let i=1;i<=3&&!okd;i++){try{await db.collection('remits').doc(rec.uid+'_'+i).set(rec);okd=true}catch(z){}}if(!okd)throw new Error('limit')}window.RMDONE=1;window.RM={};window.GRPO=true;render()}catch(x){er.textContent='送出失敗，請稍後再試或直接來電';bt.disabled=false}});
 function goStaff(){if(!paySub)watchPays();if(!ntSub)ntSub=db.doc('bookings/_notes').onSnapshot(s=>{const d=s.exists?s.data():{};NOTES=d.items||(d.text?[{id:'n0',text:d.text,at:d.at||new Date().toISOString()}]:[]);safeRender()},e=>{});if(!sprSub)sprSub=db.doc('bookings/_special').onSnapshot(s=>{SPR=s.exists?(s.data().reasons||{}):{};safeRender()},e=>{});view='staff';document.body.classList.add('stf');$('tabStaff').setAttribute('aria-pressed',true);$('tabBook').setAttribute('aria-pressed',false);if(!unsubBk)watchBookings();render()}
 $('tabBook').onclick=goBook;$('tabStaff').onclick=goStaff;
 setInterval(()=>{if(view==='staff'&&sview==='time'&&$('modal').hidden&&!document.activeElement?.closest?.('.topnt'))render()},60000);
