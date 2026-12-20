@@ -1596,7 +1596,7 @@ function bindSettings(){
     const groups=$('gp').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean).map(r=>{const[a,b]=r.split(/[-~～－]/).map(x=>x.trim());const i=order.indexOf(a),j=order.indexOf(b??a);return i<0||j<0?[]:order.slice(Math.min(i,j),Math.max(i,j)+1).filter(id=>!tables.find(t=>t.id===id).round)}).filter(g=>g.length>1);
     if(!tables.length)tables.push(...(cfg?.tables||[]));
     const closed=[...f.querySelectorAll('[data-cl][aria-pressed=true]')].map(b=>+b.dataset.cl);
-    try{await db.doc('config/settings').set({tables,groups,special:cfg?.special||[],staff:cfg?.staff||[],notes:$('nts').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean),slots:[...f.querySelectorAll('[data-en][aria-pressed=true]')].map(b=>+b.dataset.en),slotsWE:[...f.querySelectorAll('[data-enw][aria-pressed=true]')].map(b=>+b.dataset.enw),slotLimit:Math.max(1,+$('sl').value||1),duration:+$('du').value,open:+$('hO').value,close:Math.max(+$('hC').value,+$('hO').value+60),lastOrder:+$('hL').value,days:Math.min(90,Math.max(1,+$('dy').value||30)),closed});$('se').textContent='';flash('設定已儲存')}
+    try{await db.doc('config/settings').set({tables,groups,special:cfg?.special||[],staff:cfg?.staff||[],notes:$('nts').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean),slots:[...f.querySelectorAll('[data-en][aria-pressed=true]')].map(b=>+b.dataset.en),slotsWE:[...f.querySelectorAll('[data-enw][aria-pressed=true]')].map(b=>+b.dataset.enw),slotLimit:Math.max(1,+$('sl').value||1),duration:+$('du').value,open:+$('hO').value,close:Math.max(+$('hC').value,+$('hO').value+60),lastOrder:+$('hL').value,days:Math.min(90,Math.max(1,+$('dy').value||30)),closed});$('se').textContent=''}
     catch(err){$('se').textContent='儲存失敗：只有店家管理者可以修改設定'}};
 }
 
