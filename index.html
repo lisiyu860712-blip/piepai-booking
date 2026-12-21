@@ -613,6 +613,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
+.nfedh{display:flex;align-items:center;gap:10px;padding:4px 2px 10px;font-size:18px}.nfedb{display:grid;gap:8px;margin-top:6px}.nfedb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nfedb2 .btn{min-height:44px;font-size:15px}
 .edtt{min-width:4.2em;min-height:38px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--cardbg,#fff);font:inherit;font-size:16px;color:var(--mute,#8b7a6c);cursor:pointer}.edtt.on{background:var(--ink,#3a2e26);border-color:var(--ink,#3a2e26);color:#fff}
 .ghtog{border:1px solid var(--line);background:var(--cardbg,#fff);font:inherit;cursor:pointer;color:inherit}.ghtog.on{background:var(--ink,#3a2e26);color:#fff}
 .edf{display:grid;gap:12px}.edl{display:grid;gap:6px}.edl>span,.edn>span{font-size:14px;color:var(--mute,#8b7a6c)}
@@ -1215,7 +1216,7 @@ function renderStaff(){
       const cards=live.filter(b=>{const ids=ordT(tIds(b));return contig(ids)?ids[0]===t.id:ids.includes(t.id)}).sort((a,b)=>(a.status==='cleared')-(b.status==='cleared')).reverse().map(cardHTML).join('');
       const canJ=!t.round&&(cfg.groups||[]).some(g=>g.includes(t.id));
       const pst=PM?(PM.sel.includes(t.id)?'on':pmFree.has(t.id)?'free':'busy'):'';
-      return `<div class="tr ${i%2?'odd':''} ${pst?'pm-'+pst:''}" data-row="${esc(t.id)}"><div class="th ${t.round?'rdt':''}" ${PM&&pst!=='busy'?`data-pt="${esc(t.id)}" role="button" tabindex="0" aria-pressed="${pst==='on'}"`:''}>${PM?`<i class="pmk">${pst==='on'?'✓':''}</i>`:''}<b>${esc(t.id)}${!t.round&&canJ?' (可併)':''}</b><span>${t.seats<=2?'1-2':t.seats<=4?'3-4':'5-'+t.seats} 人桌</span></div><div class="lane" style="width:${W}px">${NFP&&!PM&&NF&&String(NF.table||'').split('+')[0]===t.id?`<div class="pmsel" style="left:${(NF.m-OPEN)*PX+2}px;width:${NF.dur*PX-4}px"><span>新增</span></div>`:''}${pst==='on'?`<div class="pmsel" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span>${PM.kind==='move'?'移到這裡':'入座'}</span></div>`:''}${cards}</div></div>`}).join('');
+      return `<div class="tr ${i%2?'odd':''} ${pst?'pm-'+pst:''}" data-row="${esc(t.id)}"><div class="th ${t.round?'rdt':''}" ${PM&&pst!=='busy'?`data-pt="${esc(t.id)}" role="button" tabindex="0" aria-pressed="${pst==='on'}"`:''}>${PM?`<i class="pmk">${pst==='on'?'✓':''}</i>`:''}<b>${esc(t.id)}${!t.round&&canJ?' (可併)':''}</b><span>${t.seats<=2?'1-2':t.seats<=4?'3-4':'5-'+t.seats} 人桌</span></div><div class="lane" style="width:${W}px">${NFP&&!PM&&NF&&String(NF.table||'').split('+')[0]===t.id?`<div class="pmsel" style="left:${(NF.m-OPEN)*PX+2}px;width:${NF.dur*PX-4}px"><span>${NF.edit?'修改':'新增'}</span></div>`:''}${pst==='on'?`<div class="pmsel" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span>${PM.kind==='move'?'移到這裡':'入座'}</span></div>`:''}${cards}</div></div>`}).join('');
     const band=PM?`<div class="pmband" style="left:${LW+(PM.m-OPEN)*PX}px;width:${PM.ms.length*STEP*PX}px"></div>`:'';
     const nowX=band+(isToday&&nowM()>=OPEN&&nowM()<CLOSE?`<div class="now" style="left:${LW+(nowM()-OPEN)*PX}px"></div>`:'');
     body=`<div class="tl" id="tl"><div class="tin" style="width:${LW+W+EW}px"><div class="thead"><div class="corner"><button type="button" id="ntc1" class="ntcorner ${NOTES.length?'has':''}" aria-expanded="${NOTEO}">${NOTES.length?`<span>${esc(NOTES[NOTES.length-1].text)}</span>${NOTES.length>1?`<i>${NOTES.length}</i>`:''}`:'<span>＋ 備註</span>'}</button></div>${head}<div class="hc hcend" style="width:${EW}px"><b>${hm(CLOSE)}</b></div></div>
@@ -1237,7 +1238,7 @@ function renderStaff(){
   bindNotes();
   if($('walk'))$('walk').onclick=()=>{PM=null;if(sview!=='time')sview='time';nfReset();NFP=true;render()};
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const t=b.textContent;b.textContent='處理中…';await setStatus(b.dataset.id,b.dataset.s);if(b.isConnected){b.disabled=false;b.textContent=t}});
-  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(Date.now()-DRAGJUST<500)return;if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}openCard(c.dataset.card)});
+  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(Date.now()-DRAGJUST<500)return;if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}{const bb=bookings.find(x=>x.id===c.dataset.card);if(bb&&(bb.status==='booked'||bb.status==='arrived')){startEdit(bb.id);return}}openCard(c.dataset.card)});
   el.querySelectorAll('.lane').forEach(l=>l.onclick=e=>{const id=l.parentElement.dataset.row;if(PM){pmToggle(id);return}const r=l.getBoundingClientRect();const m=Math.min(Math.max(OPEN+Math.floor((e.clientX-r.left)/PX/STEP)*STEP,OPEN),LAST);const tab=staffDate===ds(new Date())&&m<=nowM()+30?'walk':'resv';if(!NFP){nfReset(tab);NFP=true}NF.m=m;NF.table=id;NF.tap=id;NF.err='';render()});
   el.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>pmToggle(x.dataset.pt));
   el.querySelectorAll('[data-rsz]').forEach(h=>{const card=h.closest('.cd');const U=STEP*PX;let x0=null,w0=0,n=0;
@@ -1257,7 +1258,7 @@ function renderStaff(){
   if(sview==='ctrl'&&cfg)bindCtrl();
   if(sview==='menu')bindMenu();
   if((sview==='new'||NFP)&&cfg)bindNew();
-  if($('nfx'))$('nfx').onclick=()=>{NFP=false;render()};
+  if($('nfx'))$('nfx').onclick=()=>{NFP=false;if(NF&&NF.edit)NF=null;render()};
   bindSettings();
   const t2=$('tl');if(t2){if(scrollKeep&&scrollKeep.d===staffDate){t2.scrollLeft=scrollKeep.l;t2.scrollTop=scrollKeep.t}else{t2.scrollLeft=isToday?Math.max(0,(nowM()-OPEN-60)*PX):0}}
 }
@@ -1318,6 +1319,29 @@ function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok')
     const n=ed.adults+ed.kids,st=seatsOf(tIds(b).join('+'));
     closeModal();if(st&&st<n)flash(`已儲存。目前桌位只有 ${st} 個座位，少了 ${n-st} 位，請拖移或併桌`)}}
 function editBk(id){openCard(id)}
+function startEdit(id){const b=bookings.find(x=>x.id===id);if(!b)return;closeModal();PM=null;
+  const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);
+  NF={tab:b.source==='walkin'?'walk':'resv',m:b.m,dur:bl.length*STEP,adults:b.adults||1,kids:b.kids||0,chairs:b.chairs||0,phone:b.phone||'',email:b.email||'',last:b.name||'',first:'',title:b.title||'',note:b.note||'',table:b.table,err:'',edit:b.id};
+  NFP=true;if(sview!=='time'&&sview!=='new')sview='time';render()}
+async function saveEdit(){const b=bookings.find(x=>x.id===NF.edit);if(!b)return '找不到這筆訂位';
+  if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.bad='ph';return '手機號碼有誤，請確認是 09 開頭共 10 碼'}
+  if(!NF.phone&&b.source!=='walkin'){NF.bad='ph';return '訂位請留手機號碼'}
+  NF.bad='';
+  const ed={name:(NF.last+NF.first).slice(0,20),title:(NF.last||NF.first)?NF.title:'',phone:NF.phone,email:NF.email,adults:NF.adults,kids:NF.kids,chairs:NF.chairs,note:NF.note.slice(0,200)};
+  const nm=NF.m,nb=[];for(let x=nm;x<nm+NF.dur&&x<CLOSE;x+=STEP)nb.push(x);
+  const{opts}=nfOpts();const nt=String(NF.table||opts[0]?.id||b.table),ids=ordT(nt.split('+'));
+  const ob=b.blocks||[],same=nm===b.m&&nb.join()===ob.join()&&ids.join('+')===ordT(tIds(b)).join('+');
+  document.querySelectorAll('.nfok').forEach(x=>{x.disabled=true;x.textContent='儲存中…'});
+  try{await adopt(b);
+    if(!same){const fr=new Set(freeSingles(b.date,null,b.id,nb).map(t=>t.id));if(!ids.every(i=>fr.has(i)))return '這個時間這張桌子已經有人，請換時間或桌號';
+      if(!await claim(b.date,ids.join('+'),nb,b.id))return '桌子剛被占用，請再試一次';
+      const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
+      for(const tid of tIds(b))for(const m of ob)if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}}
+    const pos={m:nm,time:hm(nm),blocks:nb,table:ids.join('+'),tables:ids};
+    if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed,...pos})}
+    else await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,ed,...pos,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null});
+  }catch(e){return '儲存失敗，請再試一次'}
+  NF=null;NFP=false;render();return null}
 function openCard(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;const EDS={title:b.title||''};const[l,c]=ST[b.status]||['',''];
   const acts=[];
@@ -1389,11 +1413,11 @@ function nfOpts(){const size=NF.adults+NF.kids;const ms=[];for(let x=NF.m;x<NF.m
 function growT(date,base,size,ms){const t=taken(date),tb=cfg.tables||[],by=Object.fromEntries(tb.map(x=>[x.id,x])),o=tb.map(x=>x.id),k=o.indexOf(base);if(k<0)return null;const free=id=>ms.every(m=>!t.has(id+'|'+m));if(by[base].seats>=size)return base;let best=null;
   for(let i=Math.max(0,k-9);i<=k;i++){let sum=0,ok=true;const ids=[];for(let j=i;j<o.length;j++){if(!free(o[j])){ok=false;break}ids.push(o[j]);sum+=by[o[j]].seats;if(j>=k&&sum>=size)break}if(ok&&sum>=size&&ids.includes(base)&&(!best||ids.length<best.length||(ids.length===best.length&&ids[0]===base)))best=ids}
   return best?best.join('+'):null}
-function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nfOpts();{const fr=new Set(freeSingles(staffDate,null,null,ms).map(t=>t.id));if(NF.table&&!opts.find(o=>o.id===NF.table)&&!String(NF.table).split('+').every(i=>fr.has(i)))NF.table=null}const canSave=opts.length||NF.table;
+function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nfOpts();{const fr=new Set(freeSingles(staffDate,null,NF.edit||null,ms).map(t=>t.id));if(NF.table&&!opts.find(o=>o.id===NF.table)&&!String(NF.table).split('+').every(i=>fr.has(i)))NF.table=null}const canSave=opts.length||NF.table;
   const st=(k,l)=>`<button type="button" class="nfk ${NF.kp===k?'on':''}" data-nfk="${k}" aria-pressed="${NF.kp===k}"><span>${l}</span><b>${NF[k]}</b></button>`;
   const pad=NF.kp?`<div class="nfpad" role="group" aria-label="輸入人數">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-nkey="${n}">${n}</button>`).join('')}${NF.kp==='th'||NF.kp==='tm'?'<button type="button" data-nkey="clr" class="nx">清除</button>':`<button type="button" data-nkey="next" class="nx">${NF.kp==='chairs'?'完成':'NEXT'}</button>`}<button type="button" data-nkey="0">0</button><button type="button" data-nkey="ok" class="ok">OK</button></div>`:'';
   return `<form id="nf" class="nfl" novalidate>
-  <div class="nftab"><button type="button" data-nft="resv" aria-pressed="${NF.tab==='resv'}">新增訂位</button><button type="button" data-nft="walk" aria-pressed="${NF.tab==='walk'}">新增現場</button></div>
+  ${NF.edit?`<div class="nfedh"><b>修改訂位</b>${(()=>{const bb=bookings.find(x=>x.id===NF.edit);return bb&&bb.source!=='walkin'?`<span class="st">代號 ${esc(String(bb.id).slice(-6).toUpperCase())}</span>`:''})()}</div>`:`<div class="nftab"><button type="button" data-nft="resv" aria-pressed="${NF.tab==='resv'}">新增訂位</button><button type="button" data-nft="walk" aria-pressed="${NF.tab==='walk'}">新增現場</button></div>`}
   <div class="nftime"><label class="nfd nfdp" role="button" tabindex="0" id="nfdate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 <em>星期${WK[d.getDay()]}</em><span class="nfdc">更改</span></label>
   <div class="nfm"><div class="nftm"><button type="button" class="nfseg ${NF.kp==='th'?'on':''}" data-nfk="th" aria-pressed="${NF.kp==='th'}" aria-label="輸入小時">${nfSeg('th')}</button><span class="nfcol">:</span><button type="button" class="nfseg ${NF.kp==='tm'?'on':''}" data-nfk="tm" aria-pressed="${NF.kp==='tm'}" aria-label="輸入分鐘">${nfSeg('tm')}</button></div></div>
   ${NF.kp==='th'||NF.kp==='tm'?pad:''}<div class="nfdur"><label class="nfsel nfdsel"><span>⌛ 用餐 ${NF.dur} 分鐘 ▾</span><select id="nfdsel" aria-label="用餐時間">${Array.from({length:20},(_,i)=>(i+1)*15).map(v=>`<option value="${v}" ${v===NF.dur?'selected':''}>${v} 分鐘</option>`).join('')}</select></label></div></div>
@@ -1407,7 +1431,7 @@ function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nf
   </div>
   <div class="nfbox"><div class="nfr nftb"><span>桌號</span>${NF.tbOpen?`<div class="nfopts">${opts.length?`<button type="button" data-nftb="" aria-pressed="${!NF.table}">自動</button>`+opts.slice(0,12).map(o=>`<button type="button" data-nftb="${esc(o.id)}" aria-pressed="${NF.table===o.id}">${esc(o.id.replace(/\+/g,'＋'))}</button>`).join(''):'<em>這個時段沒有適合的空桌，可以到時間軸手動併桌</em>'}</div>`:`<b class="nftbv">${NF.table?esc(String(NF.table).replace(/\+/g,'＋'))+' 號桌':(opts.length?'自動配桌：'+esc(opts[0].id.replace(/\+/g,'＋'))+' 號桌':'<em>沒有空桌</em>')}</b><button type="button" class="nftbch" id="nftbch">更改</button>`}</div>${(()=>{const tid=NF.table||opts[0]?.id;if(!tid)return '';const n=NF.adults+NF.kids,st=seatsOf(tid);return st<n?`<p class="nfwarn">⚠ 只有 ${st} 個座位，少了 ${n-st} 位，請到時間軸再併桌</p>`:`<p class="nfok2">共 ${st} 個座位</p>`})()}</div>
   <div class="err" id="nfe">${esc(NF.err)}</div>
-  ${(cfg.staff||[]).length?`<div class="nftkb"><p>誰接的？點名字完成${NF.tab==='walk'?'入座':'排入'}</p><div>${(cfg.staff||[]).map(n=>`<button type="submit" class="btn nfok" data-tks="${esc(n)}" ${canSave?'':'disabled'}>${esc(n)}</button>`).join('')}</div></div>`:`<div class="nftkb empty"><p>還沒有店員名單，請先到設定新增人員</p><button type="button" class="btn alt" id="gostf">前往設定店員</button></div>`}
+  ${NF.edit?`<div class="nfedb"><button type="submit" class="btn nfok" data-tks="__edit">儲存修改</button><div class="nfedb2"><button type="button" class="btn alt" id="nfdet">訂位詳情／換桌</button><button type="button" class="btn alt danger" id="nfdel">${NF.delok?'確定刪除？再按一次':'刪除訂位'}</button></div></div>`:((cfg.staff||[]).length?`<div class="nftkb"><p>誰接的？點名字完成${NF.tab==='walk'?'入座':'排入'}</p><div>${(cfg.staff||[]).map(n=>`<button type="submit" class="btn nfok" data-tks="${esc(n)}" ${canSave?'':'disabled'}>${esc(n)}</button>`).join('')}</div></div>`:`<div class="nftkb empty"><p>還沒有店員名單，請先到設定新增人員</p><button type="button" class="btn alt" id="gostf">前往設定店員</button></div>`)}
   </form>
 `}
 function newHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nfOpts();if(NF.table&&!opts.find(o=>o.id===NF.table))NF.table=null;
@@ -1423,7 +1447,8 @@ function bindNew(){
   const f=$('nf');if(!f)return;
   const keep=()=>{NF.phone=$('nfph').value.replace(/[\s-]/g,'');NF.email=$('nfem').value.trim();NF.last=$('nfla').value.trim();NF.first=$('nffi').value.trim();NF.note=$('nfno').value.trim()};
   f.querySelectorAll('[data-nft]').forEach(b=>b.onclick=()=>{keep();const t=b.dataset.nft;const k={...NF};nfReset(t);Object.assign(NF,{adults:k.adults,kids:k.kids,chairs:k.chairs,phone:k.phone,email:k.email,last:k.last,first:k.first,title:k.title,note:k.note});render()});
-  const nd=$('nfdate');if(nd)nd.onclick=e=>{e.preventDefault();keep();calPop(nd,staffDate,v=>{staffDate=v;watchBookings();render()})};
+  {const dt=$('nfdet');if(dt)dt.onclick=()=>{keep();openCard(NF.edit)};const dl=$('nfdel');if(dl)dl.onclick=async()=>{keep();if(!NF.delok){NF.delok=true;render();return}const id=NF.edit;dl.disabled=true;await setStatus(id,'cancelled');NF=null;NFP=false;render()}}
+  const nd=$('nfdate');if(nd)nd.onclick=e=>{e.preventDefault();if(NF.edit)return;keep();calPop(nd,staffDate,v=>{staffDate=v;watchBookings();render()})};
   f.querySelectorAll('[data-nfm]').forEach(b=>b.onclick=()=>{keep();NF.m=Math.min(LAST,Math.max(OPEN,NF.m+STEP*b.dataset.nfm));render()});
   f.querySelectorAll('[data-nfd]').forEach(b=>b.onclick=()=>{keep();NF.dur=Math.min(300,Math.max(15,NF.dur+STEP*b.dataset.nfd));render()});{const a=$('nfmsel');if(a)a.onchange=e=>{keep();NF.m=+e.target.value;render()};const b=$('nfdsel');if(b)b.onchange=e=>{keep();NF.dur=+e.target.value;render()}}
   f.querySelectorAll('[data-nfs]').forEach(b=>b.onclick=()=>{keep();const[k,d]=b.dataset.nfs.split('|');NF[k]=Math.max(0,NF[k]+ +d);render()});
@@ -1446,6 +1471,7 @@ function bindNew(){
   const qi=$('nfq');if(qi)qi.oninput=()=>{NQ=qi.value;const pos=qi.selectionStart;render();const n=$('nfq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   {const g=$('gostf');if(g)g.onclick=()=>{NFP=false;sview='set';STAB='staff';render()}}
   f.onsubmit=async e=>{e.preventDefault();keep();NF.err='';NF.kp=null;if(NF.adults<1)NF.adults=1;const sub=e.submitter;
+    if(NF.edit){const r=await saveEdit();if(r){NF.err=r;render()}return}
     const tkv=sub?.dataset.tks||'';if(!tkv){NF.err='請點接單人的名字';render();return}
     if(NF.tab!=='walk'&&!NF.phone){NF.err='新增訂位請填手機號碼（現場可不填）';NF.bad='ph';render();return}
     if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.err='手機號碼有誤，請確認是 09 開頭共 10 碼';NF.bad='ph';render();return}
