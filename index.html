@@ -926,7 +926,7 @@ function freeTables(date,start,size,ms,excl){
 }
 function startsAt(date,m){return slotsOn(date).filter(s=>s.start&&s.m===m).length}
 let CTRL={},MENU=[];
-const DEFSL=()=>times.filter(m=>m<CLOSE-90);
+const DEFSL=()=>times.filter(m=>m<=CLOSE-90);
 const isWE=d=>{const w=parseD(d).getDay();return w===0||w===6};
 const enSlots=d=>(d&&isWE(d)?(cfg.slotsWE||cfg.slots):cfg.slots)||DEFSL();
 let SPR={};
@@ -934,7 +934,7 @@ const spOf=d=>{const x=(cfg?.special||[]).find(x=>x.date===d);return x?{...x,rea
 const spFull=sp=>sp?.type==='closed'&&(sp.from==null||(sp.from<=OPEN&&sp.to>=CLOSE));
 const spLbl=x=>x.type==='closed'?(spFull(x)?'店休':'店休 '+hm(x.from)+'–'+hm(x.to)):'營業 '+hm(x.from)+'–'+hm(x.to);
 const closeOf=d=>{const sp=spOf(d);return sp&&sp.type==='hours'?sp.to:CLOSE};
-const slotInHours=(d,m)=>{const sp=spOf(d);if(sp?.type==='closed'){if(spFull(sp))return false;const dur=cfg?.duration||120;return (m+dur<=sp.from||m>=sp.to)&&m<CLOSE-90}if(sp&&m<sp.from)return false;return m<closeOf(d)-90};
+const slotInHours=(d,m)=>{const sp=spOf(d);if(sp?.type==='closed'){if(spFull(sp))return false;const dur=cfg?.duration||120;return (m+dur<=sp.from||m>=sp.to)&&m<=CLOSE-90}if(sp&&m<sp.from)return false;return m<=closeOf(d)-90};
 const ctrlOf=d=>CTRL[d]||{closed:[],off:[]};
 const offSet=d=>new Set(ctrlOf(d).off||[]);
 function slotState(date,m,size){
