@@ -607,6 +607,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .payi{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.paym{font-size:14px;font-weight:600}.paym.ok{color:#3f7a3a}.paym.no{color:#b5452f}
 .payact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.payst{font-style:normal;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#fbe6e1;color:#a8402c}.payst.ok{background:#e3f0df;color:#3f7a3a}
 .payr.ok{opacity:.75!important}
+.sumed{cursor:pointer;position:relative;outline:1.5px dashed transparent;transition:outline-color .15s}.sumed:active,.sumed:hover{outline-color:var(--line)}.sumhint{margin:0 0 6px;font-size:13px;color:var(--mute,#8b7a6c)}
+.edin{background:var(--soft,#f8f1e6);border-radius:12px;padding:14px;margin:12px 0}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
+.edf{display:grid;gap:12px}.edl{display:grid;gap:6px}.edl>span,.edn>span{font-size:14px;color:var(--mute,#8b7a6c)}
+.edf input,.edf textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cardbg,#fff);color:inherit;width:100%}
+.edrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.edn{display:grid;gap:6px}.edn input{text-align:center;font-size:20px;font-weight:700}
 .nfwarn{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fbe6e1;color:#a8402c;font-size:14px;font-weight:600}.nfok2{margin:6px 0 0;color:var(--mute,#8b7a6c);font-size:13px}
 .pmband{background:light-dark(#a8875a14,#a8875a22);border-color:var(--cafe)}
 .pmbar{border:1px solid var(--ink)}
@@ -641,7 +646,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .mn{box-shadow:-2px 0 14px #8f7d6d14}
 .app .th b::before{display:none!important}
 .btn.delok{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important}
-.sha .btn.danger{color:var(--warn)!important}
+.sha .btn.danger{color:var(--warn)!important}.btn.danger.delok{color:#fff!important;background:var(--warn)!important}
 .nfdp{position:relative;display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--ink);font-size:16px}
 .nfdp:hover{background:var(--sf2)}.nfdc{font-size:12px;color:var(--cafe);margin-left:4px;font-family:inherit}
 .nfdp input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0;border:0;width:100%}
@@ -1141,7 +1146,7 @@ let reqs=[],local=[],unsubReq=null,ALLB=[],GH={};
 const ghOf=b=>b.phone&&GH[b.phone]?GH[b.phone]:null;
 const ghBadge=b=>{const g=ghOf(b);if(!g)return '';const t=[];if(g.visit)t.push(`來店 ${g.visit} 次`);if(g.cancel)t.push(`取消 ${g.cancel}`);if(g.noshow)t.push(`未到 ${g.noshow}`);return t.join('・')};
 function combine(){const ov={};for(const b of local)ov[b.id]=b;
-  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;if(o.m!=null&&o.time){r.m=o.m;r.time=o.time}return r});
+  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;if(o.m!=null&&o.time){r.m=o.m;r.time=o.time}if(o.ed&&typeof o.ed==='object'){Object.assign(r,o.ed);r._ed=o.ed}return r});
   ALLB=[...online,...local.filter(isLocal)].filter(b=>!b.removed).map(b=>b.blocks?{...b,blocks:normBl(b.blocks)}:b);
   GH=Object.create(null);const td=ds(new Date());for(const b of ALLB){const ph=b.phone;if(typeof ph!=='string'||!/^\d{8,12}$/.test(ph))continue;const g=GH[ph]||(GH[ph]={visit:0,cancel:0,noshow:0,total:0,last:''});g.total++;if(b.status==='arrived'||b.status==='cleared'||(b.status==='booked'&&b.date<td&&false))g.visit++;if(b.status==='cancelled')g.cancel++;if(b.status==='noshow')g.noshow++;if((b.status==='arrived'||b.status==='cleared')&&b.date>g.last)g.last=b.date}
   bookings=ALLB.filter(b=>b.date===staffDate).sort((a,b)=>a.m-b.m);safeRender();
@@ -1272,13 +1277,38 @@ async function setBlocks(id,n){
   if(n>bl.length){const add=[];for(let x=bl[bl.length-1]+STEP;add.length<n-bl.length;x+=STEP){if(x>=CLOSE)return '已經到打烊時間，不能再延長';add.push(x)}
     if(!await claim(b.date,b.table,add,b.id))return '後面時段這張桌子已經有人，無法延長';nb=[...bl,...add]}
   else{await slotDel(b,bl.slice(n));nb=bl.slice(0,n)}
-  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,blocks:nb}))(b):{date:b.date,status:b.status,override:true,blocks:nb,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,...(b.tables?{table:b.table,tables:tIds(b)}:{})})}
+  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,blocks:nb}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:nb,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,...(b.tables?{table:b.table,tables:tIds(b)}:{})})}
   catch(e){return '更新失敗，請再試一次'}
   return null;
 }
 async function adjDur(id,d){const b=bookings.find(x=>x.id===id);if(!b)return '找不到這筆訂位';return setBlocks(id,(b.blocks?.length||0)+d)}
+function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{})}}
+function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</span><input id="ed_${k}" type="number" inputmode="numeric" min="${mn}" max="30" value="${v||0}"></label>`;
+  return `<label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="例如：王"></label>
+  <div class="edl"><span>稱謂</span><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-edti="${x}" aria-pressed="${E.title===x}">${x}</button>`).join('')}</div></div>
+  <label class="edl"><span>手機${b.phone?` <a href="tel:${esc(b.phone)}" class="edcall">撥打</a>`:''}</span><input id="ed_phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(b.phone||'')}" placeholder="09xxxxxxxx"></label>
+  <div class="edrow">${num('adults','大人',b.adults,1)}${num('kids','小孩',b.kids,0)}${num('chairs','兒童椅',b.chairs,0)}</div>
+  <label class="edl"><span>備註</span><textarea id="ed_note" rows="2" maxlength="200">${esc(b.note||'')}</textarea></label>
+  ${b.email?`<p class="small" style="margin:0">Email：${esc(b.email)}</p>`:''}${b.purpose?`<p class="small" style="margin:0">用餐目的：${esc(b.purpose)}</p>`:''}
+  <p class="err" id="ede" style="margin:0"></p><button type="submit" class="btn" id="edok" hidden>儲存修改</button>`}
+function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok').hidden=false};
+  f.addEventListener('input',dirty);
+  document.querySelectorAll('[data-edti]').forEach(x=>x.onclick=()=>{E.title=E.title===x.dataset.edti?'':x.dataset.edti;document.querySelectorAll('[data-edti]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.edti===E.title));dirty()});
+  f.onsubmit=async e=>{e.preventDefault();const er=$('ede'),g=k=>$('ed_'+k).value;
+    const ed={name:g('name').trim().slice(0,20),title:E.title,phone:g('phone').replace(/\D/g,''),adults:Math.floor(+g('adults')||0),kids:Math.floor(+g('kids')||0),chairs:Math.floor(+g('chairs')||0),note:g('note').trim().slice(0,200)};
+    if(ed.phone&&!/^09\d{8}$/.test(ed.phone)){er.textContent='手機號碼有誤，請確認是 09 開頭共 10 碼';return}
+    if(!ed.phone&&b.source!=='walkin'){er.textContent='訂位請留手機號碼';return}
+    if(ed.adults<1||ed.adults>30||ed.kids<0||ed.kids>30||ed.chairs<0||ed.chairs>30){er.textContent='人數請填 0–30（大人至少 1 位）';return}
+    if(!ed.name)ed.title='';
+    const k=$('edok');k.disabled=true;k.textContent='儲存中…';
+    try{if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed})}
+      else{await adopt(b);await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,...ovx(b),ed,blocks:b.blocks||[],clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})})}}
+    catch(x){er.textContent='儲存失敗，請再試一次';k.disabled=false;k.textContent='儲存修改';return}
+    const n=ed.adults+ed.kids,st=seatsOf(tIds(b).join('+'));
+    closeModal();if(st&&st<n)flash(`已儲存。目前桌位只有 ${st} 個座位，少了 ${n-st} 位，請拖移或併桌`)}}
+function editBk(id){openCard(id)}
 function openCard(id){
-  const b=bookings.find(x=>x.id===id);if(!b)return;const[l,c]=ST[b.status]||['',''];
+  const b=bookings.find(x=>x.id===id);if(!b)return;const EDS={title:b.title||''};const[l,c]=ST[b.status]||['',''];
   const acts=[];
   if(b.status==='booked'||b.status==='arrived')acts.push(['move','換桌／手動併桌',''],['del','刪除訂位','x']);
   if(['cleared','cancelled','noshow'].includes(b.status))acts.push(['hist','到歷史紀錄加回',''],['purge','刪除這筆紀錄','x']);
@@ -1286,12 +1316,13 @@ function openCard(id){
   openModal(`<div class="sh"><div><span class="st ${c}">${l}</span> <span class="st">${b.source==='walkin'?'現場':b.source==='phone'?'電話':'線上'}</span></div>
   <h2 style="margin:8px 0 2px">${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}${b.source!=='walkin'?`<span class="st" style="margin-left:8px;font-size:14px;vertical-align:3px">代號 ${esc(String(b.id).slice(-6).toUpperCase())}</span>`:''}</h2>
   <p class="small" style="margin:0 0 12px">${fmtD(b.date)} ${esc(b.time)}${paidOK(b.phone,b.date)?' <em class="paidb">已付訂金</em>':''}${tIds(b).length>1?'':'・'+esc(tLabel(b.table))}</p>${b.phone?`<p class="ghline">${(()=>{const g=ghOf(b);if(!g)return "";return `<span>來店 <b>${g.visit}</b> 次</span><span class="${g.cancel?"w":""}">取消 <b>${g.cancel}</b></span><span class="${g.noshow?"x":""}">未到 <b>${g.noshow}</b></span>${g.last?`<span>上次來店 ${fmtD(g.last)}</span>`:""}`})()}</p>`:""}<p class="small tkline">${b.taker?`接單人：<b>${esc(b.taker)}</b>`:b.source==="online"?"客人線上自行訂位":"接單人：未填"}${b.createdAt?`・${(()=>{const d=new Date(b.createdAt);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())})()} 建立`:""}</p>
-  <div class="sum"><div><span>人數</span><b>大人 ${b.adults}${b.kids?'・小孩 '+b.kids:''}${b.chairs?'・兒童椅 '+b.chairs:''}</b></div><div><span>電話</span><b>${b.phone?`<a href="tel:${esc(b.phone)}" style="color:var(--berry2)">${esc(b.phone)}</a>`:'未留電話號碼'}</b></div>${b.email?`<div><span>Email</span><b>${esc(b.email)}</b></div>`:''}${b.purpose?`<div><span>用餐目的</span><b>${esc(b.purpose)}</b></div>`:''}${b.note?`<div><span>備註</span><b>${esc(b.note)}</b></div>`:''}</div>
+  ${b.status==='booked'||b.status==='arrived'?`<form id="edf" class="edf edin" autocomplete="off">${edFields(b,EDS)}</form>`:''}<div class="sum" ${b.status==='booked'||b.status==='arrived'?'hidden':''}><div><span>人數</span><b>大人 ${b.adults}${b.kids?'・小孩 '+b.kids:''}${b.chairs?'・兒童椅 '+b.chairs:''}</b></div><div><span>電話</span><b>${b.phone?`<a href="tel:${esc(b.phone)}" style="color:var(--berry2)">${esc(b.phone)}</a>`:'未留電話號碼'}</b></div>${b.email?`<div><span>Email</span><b>${esc(b.email)}</b></div>`:''}${b.purpose?`<div><span>用餐目的</span><b>${esc(b.purpose)}</b></div>`:''}${b.note?`<div><span>備註</span><b>${esc(b.note)}</b></div>`:''}</div>
 
   <div class="sha">${acts.map(([s,t,k])=>`<button class="btn ${k==='p'?'':'alt'} ${k==='x'?'danger':''}" data-ms="${s}">${t}</button>`).join('')}<button class="btn alt" id="mclose">關閉</button></div></div>`);
   document.querySelectorAll('[data-dur]').forEach(x=>x.onclick=async()=>{x.disabled=true;const r=await adjDur(id,+x.dataset.dur);if(r){$('dure').textContent=r;x.disabled=false}else setTimeout(()=>openCard(id),300)});
-  document.querySelectorAll('[data-ms]').forEach(x=>x.onclick=async()=>{if(x.dataset.ms==='move'){closeModal();startMove(id);return}if(x.dataset.ms==='hist'){closeModal();NFP=false;sview='hist';render();return}if(x.dataset.ms==='purge'){if(!x.dataset.ok){x.dataset.ok='1';x.textContent='刪除後無法復原，確定？再按一次';x.classList.add('delok');return}x.disabled=true;const er=await purgeBk(id);if(er){x.textContent=er;x.disabled=false;return}closeModal();return}if(x.dataset.ms==='del'){if(!x.dataset.ok){x.dataset.ok='1';x.textContent='確定刪除？再按一次';x.classList.add('delok');return}x.disabled=true;await setStatus(id,'cancelled');closeModal();return}x.disabled=true;await setStatus(id,x.dataset.ms);if($('modal').hidden===false&&!$('mbox').querySelector('.flash'))closeModal()});
+  document.querySelectorAll('[data-ms]').forEach(x=>x.onclick=async()=>{if(x.dataset.ms==='edit'){editBk(id);return}if(x.dataset.ms==='move'){closeModal();startMove(id);return}if(x.dataset.ms==='hist'){closeModal();NFP=false;sview='hist';render();return}if(x.dataset.ms==='purge'){if(!x.dataset.ok){x.dataset.ok='1';x.textContent='刪除後無法復原，確定？再按一次';x.classList.add('delok');return}x.disabled=true;const er=await purgeBk(id);if(er){x.textContent=er;x.disabled=false;return}closeModal();return}if(x.dataset.ms==='del'){if(!x.dataset.ok){x.dataset.ok='1';x.textContent='確定刪除？再按一次';x.classList.add('delok');return}x.disabled=true;await setStatus(id,'cancelled');closeModal();return}x.disabled=true;await setStatus(id,x.dataset.ms);if($('modal').hidden===false&&!$('mbox').querySelector('.flash'))closeModal()});
   $('mclose').onclick=closeModal;
+  bindEd(b,EDS,id);
 }
 function bkHTML(b){const[l,c]=ST[b.status]||['',''];const off=b.status==='cancelled'||b.status==='noshow'||b.status==='cleared';
   const A=b.status==='booked'?[['arrived','入座','ok'],['cancelled','取消','x']]:b.status==='arrived'?[['cleared','離席','cl'],['cancelled','取消','x']]:[[b.status==='cleared'?'arrived':'booked','加回','ac']];
@@ -1320,10 +1351,10 @@ async function setStatus(id,s){
   if(s==='booked'&&(b.status==='cancelled'||b.status==='noshow')){
     if(!await claim(b.date,b.table,b.blocks,b.id)){flash('原本的桌位已被占用，無法復原。');return}
   }
-  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,...extra,status:s}))(b):{date:b.date,status:s,override:true,blocks:b.blocks,clearedM:extra.clearedM??null,relFrom:extra.relFrom??null,changedAt:extra.changedAt,...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})})}catch(e){flash('更新失敗，請再試一次。')}
+  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,...extra,status:s}))(b):{date:b.date,status:s,override:true,...ovx(b),blocks:b.blocks,clearedM:extra.clearedM??null,relFrom:extra.relFrom??null,changedAt:extra.changedAt,...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})})}catch(e){flash('更新失敗，請再試一次。')}
 }
 async function purgeBk(id){const b=bookings.find(x=>x.id===id);if(!b)return '找不到這筆訂位';try{await adopt(b)}catch(e){}try{await slotDel(b,b.blocks||[])}catch(e){}
-  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,removed:true,changedAt:new Date().toISOString()}))(b):{date:b.date,status:b.status,override:true,removed:true,blocks:b.blocks||[],clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:new Date().toISOString(),...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})});return null}catch(e){return '刪除失敗，請再試一次'}}
+  try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,removed:true,changedAt:new Date().toISOString()}))(b):{date:b.date,status:b.status,override:true,...ovx(b),removed:true,blocks:b.blocks||[],clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:new Date().toISOString(),...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})});return null}catch(e){return '刪除失敗，請再試一次'}}
 function flash(msg){openModal(`<p class="flash">${esc(msg)}</p><button class="btn" id="mclose">知道了</button>`);$('mclose').onclick=closeModal}
 function openModal(h){const mb=$('mbox');mb.innerHTML='<button type="button" class="mx" aria-label="關閉">×</button>'+h;mb.querySelectorAll('.btn').forEach(b=>{if(b.textContent.trim()==='關閉')b.hidden=true});mb.querySelector('.mx').onclick=closeModal;$('modal').hidden=false}
 function closeModal(){$('modal').hidden=true;$('mbox').classList.remove('wide')}
@@ -1517,7 +1548,7 @@ async function dgMove(b,nm,ids){const nb=dgBlocks(b,nm),nt=ids.join('+');if(!nb.
   if(!await claim(b.date,nt,nb,b.id))return '那個位置剛被占用，請再試一次';
   const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
   for(const tid of tIds(b))for(const m of (b.blocks||[]))if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
-  try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb}))(b):{date:b.date,status:b.status,override:true,blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
+  try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
   return null}
 function pmSeats(){const by=Object.fromEntries((cfg.tables||[]).map(t=>[t.id,t]));return PM.sel.reduce((a,i)=>a+(by[i]?.seats||0),0)}
 function startWalk(tid,m){
@@ -1548,7 +1579,7 @@ function bindPm(){
     }else{const b=bookings.find(x=>x.id===P.id);if(!b){PM=null;render();return}await adopt(b);
       if(!await claim(b.date,nt,P.ms,b.id)){$('pme').textContent='有桌子剛被占用，請重選';btn.disabled=false;return}
       for(const tid of tIds(b).filter(i=>!ids.includes(i)))for(const m of b.blocks||[]){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
-      try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids}))(b):{date:b.date,status:b.status,override:true,blocks:b.blocks,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){$('pme').textContent='更新失敗，請再試一次';btn.disabled=false;return}
+      try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:b.blocks,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){$('pme').textContent='更新失敗，請再試一次';btn.disabled=false;return}
     }
     PM=null;render()};
 }
@@ -1567,7 +1598,7 @@ function moveTables(id){
       const gone=old.filter(i=>!ids.includes(i));
       for(const tid of gone)for(const m of b.blocks||[]){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
       const ex=bookings.find(x=>x.id===id);
-      try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids}))(ex):{date:b.date,status:ex.status,override:true,blocks:ex.blocks,clearedM:ex.clearedM??null,relFrom:ex.relFrom??null,table:nt,tables:ids});closeModal()}
+      try{await db.collection('bookings').doc(id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids}))(ex):{date:b.date,status:ex.status,override:true,...ovx(b),blocks:ex.blocks,clearedM:ex.clearedM??null,relFrom:ex.relFrom??null,table:nt,tables:ids});closeModal()}
       catch(e){$('mve').textContent='更新失敗，請再試一次'}};
   };draw();
 }
