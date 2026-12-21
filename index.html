@@ -1291,7 +1291,7 @@ async function adjDur(id,d){const b=bookings.find(x=>x.id===id);if(!b)return '�
 function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{})}}
 function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</span><input id="ed_${k}" type="number" inputmode="numeric" min="${mn}" max="30" value="${v||0}"></label>`;
   return `<div class="edr1"><label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="姓名"></label>
-  <div class="edl"><span>稱謂</span><button type="button" class="edtt ${E.title?'on':''}" id="edtt">${E.title||'—'}</button></div>
+  <div class="edl"><span>稱謂</span><button type="button" class="edtt ${E.title?'on':''}" id="edtt">${E.title||'✓'}</button></div>
   <label class="edl edtm"><span>訂位時間</span><select id="ed_time">${(()=>{const a=[];for(let m=OPEN;m<=LAST;m+=STEP)a.push(m);if(!a.includes(b.m))a.push(b.m);return a.sort((x,y)=>x-y)})().map(t=>`<option value="${t}" ${t===b.m?'selected':''}>${hm(t)}</option>`).join('')}</select></label></div>
   <div class="edr2"><label class="edl"><span>手機${b.phone?` <a href="tel:${esc(b.phone)}" class="edcall">撥打</a>`:''}</span><input id="ed_phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(b.phone||'')}" placeholder="09xxxxxxxx"></label>${num('adults','大人',b.adults,1)}${num('kids','小孩',b.kids,0)}${num('chairs','兒童椅',b.chairs,0)}</div>
   <label class="edl"><span>備註</span><input id="ed_note" maxlength="200" value="${esc(b.note||'')}" placeholder="備註"></label>
@@ -1299,7 +1299,7 @@ function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</spa
   <p class="err" id="ede" style="margin:0"></p><button type="submit" class="btn" id="edok" hidden>儲存修改</button>`}
 function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok').hidden=false};
   f.addEventListener('input',dirty);
-  {const tt=$('edtt');if(tt)tt.onclick=()=>{E.title=E.title==='先生'?'小姐':E.title==='小姐'?'':'先生';tt.textContent=E.title||'—';tt.classList.toggle('on',!!E.title);dirty()}}
+  {const tt=$('edtt');if(tt)tt.onclick=()=>{E.title=E.title==='先生'?'小姐':E.title==='小姐'?'':'先生';tt.textContent=E.title||'✓';tt.classList.toggle('on',!!E.title);dirty()}}
   f.onsubmit=async e=>{e.preventDefault();const er=$('ede'),g=k=>$('ed_'+k).value;
     const ed={name:g('name').trim().slice(0,20),title:E.title,phone:g('phone').replace(/\D/g,''),adults:Math.floor(+g('adults')||0),kids:Math.floor(+g('kids')||0),chairs:Math.floor(+g('chairs')||0),note:g('note').trim().slice(0,200)};
     if(ed.phone&&!/^09\d{8}$/.test(ed.phone)){er.textContent='手機號碼有誤，請確認是 09 開頭共 10 碼';return}
