@@ -608,7 +608,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .payact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.payst{font-style:normal;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#fbe6e1;color:#a8402c}.payst.ok{background:#e3f0df;color:#3f7a3a}
 .payr.ok{opacity:.75!important}
 .sumed{cursor:pointer;position:relative;outline:1.5px dashed transparent;transition:outline-color .15s}.sumed:active,.sumed:hover{outline-color:var(--line)}.sumhint{margin:0 0 6px;font-size:13px;color:var(--mute,#8b7a6c)}
-.edin{background:var(--soft,#f8f1e6);border-radius:12px;padding:14px;margin:12px 0}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
+.edin{background:var(--soft,#f8f1e6);border-radius:12px;padding:10px 12px;margin:10px 0;gap:8px!important}
+.edr1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.edr2{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
+.edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
+.edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
 .edf{display:grid;gap:12px}.edl{display:grid;gap:6px}.edl>span,.edn>span{font-size:14px;color:var(--mute,#8b7a6c)}
 .edf input,.edf textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cardbg,#fff);color:inherit;width:100%}
 .edrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.edn{display:grid;gap:6px}.edn input{text-align:center;font-size:20px;font-weight:700}
@@ -1284,12 +1288,11 @@ async function setBlocks(id,n){
 async function adjDur(id,d){const b=bookings.find(x=>x.id===id);if(!b)return '找不到這筆訂位';return setBlocks(id,(b.blocks?.length||0)+d)}
 function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{})}}
 function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</span><input id="ed_${k}" type="number" inputmode="numeric" min="${mn}" max="30" value="${v||0}"></label>`;
-  return `<label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="例如：王"></label>
-  <div class="edl"><span>稱謂</span><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-edti="${x}" aria-pressed="${E.title===x}">${x}</button>`).join('')}</div></div>
-  <label class="edl"><span>手機${b.phone?` <a href="tel:${esc(b.phone)}" class="edcall">撥打</a>`:''}</span><input id="ed_phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(b.phone||'')}" placeholder="09xxxxxxxx"></label>
-  <div class="edrow">${num('adults','大人',b.adults,1)}${num('kids','小孩',b.kids,0)}${num('chairs','兒童椅',b.chairs,0)}</div>
-  <label class="edl"><span>備註</span><textarea id="ed_note" rows="2" maxlength="200">${esc(b.note||'')}</textarea></label>
-  ${b.email?`<p class="small" style="margin:0">Email：${esc(b.email)}</p>`:''}${b.purpose?`<p class="small" style="margin:0">用餐目的：${esc(b.purpose)}</p>`:''}
+  return `<div class="edr1"><label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="姓名"></label>
+  <div class="edl"><span>稱謂</span><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-edti="${x}" aria-pressed="${E.title===x}">${x}</button>`).join('')}</div></div></div>
+  <div class="edr2"><label class="edl"><span>手機${b.phone?` <a href="tel:${esc(b.phone)}" class="edcall">撥打</a>`:''}</span><input id="ed_phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(b.phone||'')}" placeholder="09xxxxxxxx"></label>${num('adults','大人',b.adults,1)}${num('kids','小孩',b.kids,0)}${num('chairs','兒童椅',b.chairs,0)}</div>
+  <label class="edl"><span>備註</span><input id="ed_note" maxlength="200" value="${esc(b.note||'')}" placeholder="備註"></label>
+  ${b.email||b.purpose?`<p class="small" style="margin:0">${b.email?'Email：'+esc(b.email):''}${b.email&&b.purpose?'・':''}${b.purpose?'用餐目的：'+esc(b.purpose):''}</p>`:''}
   <p class="err" id="ede" style="margin:0"></p><button type="submit" class="btn" id="edok" hidden>儲存修改</button>`}
 function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok').hidden=false};
   f.addEventListener('input',dirty);
