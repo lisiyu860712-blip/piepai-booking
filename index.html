@@ -1613,7 +1613,7 @@ function bindPm(){
   document.querySelectorAll('[data-pms]').forEach(x=>x.onclick=()=>{const[k,d]=x.dataset.pms.split('|');PM[k]+=+d;PM.warned=false;render()});
   const t=$('pmt');if(t)t.onchange=e=>{PM.m=+e.target.value;PM.ms=blocksFor(PM.m);const fr=new Set(freeSingles(staffDate,null,null,PM.ms).map(t=>t.id));PM.sel=PM.sel.filter(i=>fr.has(i));render()};
   $('pmx').onclick=()=>{PM=null;render()};
-  $('pmok').onclick=async()=>{const need=PM.kind==='walk'?PM.adults+PM.kids:PM.need;if(pmSeats()<need&&!PM.warned){PM.warned=true;render();return}const btn=$('pmok');btn.disabled=true;const ids=ordT(PM.sel),nt=ids.join('+');const P=PM;
+  $('pmok').onclick=async()=>{const need=PM.kind==='walk'?PM.adults+PM.kids:PM.need;const btn=$('pmok');btn.disabled=true;const ids=ordT(PM.sel),nt=ids.join('+');const P=PM;
     if(P.kind==='pick'){NF.table=nt;NF.tap=null;NF.tbOpen=false;PM=null;render();return}
     if(P.kind==='walk'){const ref=db.collection('bookings').doc();
       if(!await claim(P.date,nt,P.ms,ref.id)){$('pme').textContent='有桌子剛被占用，請重選';btn.disabled=false;return}
