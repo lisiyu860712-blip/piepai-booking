@@ -1309,7 +1309,7 @@ function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok')
     if(nm!==b.m){const ids=ordT(tIds(b)),fr=new Set(freeSingles(b.date,null,b.id,dgBlocks(b,nm)).map(t=>t.id));
       if(!ids.every(i=>fr.has(i))){er.textContent=`${hm(nm)} 這張桌子已經有人，請改別的時間，或關閉後拖移訂位卡換桌`;k.disabled=false;k.textContent='儲存修改';return}
       const r=await dgMove(isLocal(b)?{...b,...ed}:{...b,_ed:ed},nm,ids);if(r){er.textContent=r;k.disabled=false;k.textContent='儲存修改';return}
-      closeModal();flash(`已改到 ${hm(nm)}，請記得通知客人${ed.phone?' '+ed.phone:''}`);return}
+      closeModal();return}
     try{if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed})}
       else{await adopt(b);await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,...ovx(b),ed,blocks:b.blocks||[],clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})})}}
     catch(x){er.textContent='儲存失敗，請再試一次';k.disabled=false;k.textContent='儲存修改';return}
