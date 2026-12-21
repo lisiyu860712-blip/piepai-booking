@@ -613,6 +613,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
+.dgline{position:fixed;bottom:0;width:0;border-left:2px dashed #c4804a;z-index:70;pointer-events:none}.dgtime{position:fixed;transform:translate(-50%,-50%);background:#c4804a;color:#fff;font-weight:800;font-size:17px;padding:5px 14px;border-radius:999px;z-index:71;pointer-events:none;box-shadow:0 4px 12px #0003;white-space:nowrap}
 .edbtns{position:absolute;right:112px;top:36px;z-index:5;display:flex;flex-direction:row;gap:6px}.edbtns .edbtn{min-height:36px!important;padding:0 14px!important;font-size:15px!important;box-shadow:none!important}.edbtn.alt{background:#fff!important;color:#3a2e26!important;border:1.5px solid #c4804a!important}
 .edbtn{white-space:nowrap;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#c4804a;color:#fff;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 12px #0003;cursor:pointer}
 .nfedh{display:flex;align-items:center;gap:10px;padding:4px 2px 10px;font-size:18px}.nfedb{display:grid;gap:8px;margin-top:6px}.nfedb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nfedb2 .btn{min-height:44px;font-size:15px}
@@ -1562,7 +1563,7 @@ function dragSetup(){if(window.__dragOn)return;window.__dragOn=1;
   document.addEventListener('contextmenu',e=>{if(DRAG)e.preventDefault()});
 }
 function dragStart(d){d.on=true;d.c.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
-  d.lab=document.createElement('div');d.lab.className='dglab';d.c.appendChild(d.lab);dragMove(d,d.x0,d.y0)}
+  d.lab=document.createElement('div');d.lab.className='dglab';d.c.appendChild(d.lab);d.c.style.transform='';d.r0=d.c.getBoundingClientRect();{const th=document.querySelector('.thead');d.thr=th?th.getBoundingClientRect():null}d.gl=document.createElement('div');d.gl.className='dgline';document.body.appendChild(d.gl);d.gt=document.createElement('div');d.gt.className='dgtime';document.body.appendChild(d.gt);dragMove(d,d.x0,d.y0)}
 function dragTarget(d,x,y){const b=d.b,o=(cfg.tables||[]).map(t=>t.id),cur=ordT(tIds(b));
   const dt=Math.round(d.dx/PX/STEP)*STEP,nm=Math.min(Math.max(b.m+dt,OPEN),LAST);
   const row=document.elementsFromPoint(x,y).map(el=>el.closest&&el.closest('.tr[data-row]')).find(Boolean);
@@ -1571,9 +1572,9 @@ function dragTarget(d,x,y){const b=d.b,o=(cfg.tables||[]).map(t=>t.id),cur=ordT(
   const nb=dgBlocks(b,nm);const fr=new Set(freeSingles(b.date,null,b.id,nb).map(t=>t.id));
   return {nm,ids,ok:ids.every(i=>fr.has(i)),same:nm===b.m&&ids.join('+')===cur.join('+')}}
 function dgBlocks(b,nm){const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);return bl.map(x=>x+nm-b.m).filter(x=>x<CLOSE)}
-function dragMove(d,x,y){d.c.style.transform=`translate(${d.dx}px,${d.dy}px)`;const t=dragTarget(d,x,y);d.tg=t;
+function dragMove(d,x,y){d.c.style.transform=`translate(${d.dx}px,${d.dy}px)`;const t=dragTarget(d,x,y);d.tg=t;if(d.gl&&d.r0){const gx=d.r0.left+(t.nm-d.b.m)*PX,tt=d.thr?d.thr.top:0,th=d.thr?d.thr.height:60;d.gl.style.left=gx+'px';d.gl.style.top=tt+'px';d.gt.style.left=gx+'px';d.gt.style.top=(tt+th/2)+'px';d.gt.textContent=hm(t.nm)}
   d.lab.textContent=t.ids?`${hm(t.nm)}・${t.ids.join('＋')} 號桌`:'超出範圍';d.lab.classList.toggle('bad',!t.ids)}
-function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remove('dragging');d.lab?.remove();
+function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remove('dragging');d.lab?.remove();d.gl?.remove();d.gt?.remove();
   if(!t||t.same||!t.ids){render();return}
   const cur=ordT(tIds(b)),tc=t.nm!==b.m;render();
   {(async()=>{const r=await dgMove(b,t.nm,t.ids);if(r)flash(r);render()})();return}
