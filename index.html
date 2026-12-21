@@ -613,6 +613,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
+.edbtn{position:absolute;left:calc(100% + 24px);top:50%;transform:translateY(-50%);z-index:5;white-space:nowrap;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#c4804a;color:#fff;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 12px #0003;cursor:pointer}
 .nfedh{display:flex;align-items:center;gap:10px;padding:4px 2px 10px;font-size:18px}.nfedb{display:grid;gap:8px;margin-top:6px}.nfedb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nfedb2 .btn{min-height:44px;font-size:15px}
 .edtt{min-width:4.2em;min-height:38px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--cardbg,#fff);font:inherit;font-size:16px;color:var(--mute,#8b7a6c);cursor:pointer}.edtt.on{background:var(--ink,#3a2e26);border-color:var(--ink,#3a2e26);color:#fff}
 .ghtog{border:1px solid var(--line);background:var(--cardbg,#fff);font:inherit;cursor:pointer;color:inherit}.ghtog.on{background:var(--ink,#3a2e26);color:#fff}
@@ -1238,7 +1239,7 @@ function renderStaff(){
   bindNotes();
   if($('walk'))$('walk').onclick=()=>{PM=null;if(sview!=='time')sview='time';nfReset();NFP=true;render()};
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const t=b.textContent;b.textContent='處理中…';await setStatus(b.dataset.id,b.dataset.s);if(b.isConnected){b.disabled=false;b.textContent=t}});
-  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(Date.now()-DRAGJUST<500)return;if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}{const bb=bookings.find(x=>x.id===c.dataset.card);if(bb&&(bb.status==='booked'||bb.status==='arrived')){startEdit(bb.id);return}}openCard(c.dataset.card)});
+  el.querySelectorAll('[data-card]').forEach(c=>c.onclick=e=>{e.stopPropagation();if(Date.now()-DRAGJUST<500)return;if(PM){pmToggle(c.closest('.tr')?.dataset.row);return}{const bb=bookings.find(x=>x.id===c.dataset.card);if(bb&&(bb.status==='booked'||bb.status==='arrived')){if(e.target.closest('[data-edit]')){SELCARD=null;startEdit(bb.id);return}if(c.classList.contains('cd')){SELCARD=SELCARD===bb.id?null:bb.id;render();return}startEdit(bb.id);return}}openCard(c.dataset.card)});
   el.querySelectorAll('.lane').forEach(l=>l.onclick=e=>{const id=l.parentElement.dataset.row;if(PM){pmToggle(id);return}const r=l.getBoundingClientRect();const m=Math.min(Math.max(OPEN+Math.floor((e.clientX-r.left)/PX/STEP)*STEP,OPEN),LAST);const tab=staffDate===ds(new Date())&&m<=nowM()+30?'walk':'resv';if(!NFP){nfReset(tab);NFP=true}NF.m=m;NF.table=id;NF.tap=id;NF.err='';render()});
   el.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>pmToggle(x.dataset.pt));
   el.querySelectorAll('[data-rsz]').forEach(h=>{const card=h.closest('.cd');const U=STEP*PX;let x0=null,w0=0,n=0;
@@ -1273,7 +1274,7 @@ function cardHTML(b){
   const pgS=pg<0?'':pg>=1?'background:var(--tup);':`background:linear-gradient(to right,var(--tfill) ${(pg*100).toFixed(1)}%,var(--cardbg) ${(pg*100).toFixed(1)}%);`;
   const sl=(b.status==='booked'||b.status==='arrived')&&!PM&&w>=150;const td0=ds(new Date());const late=b.status==='booked'&&(b.date<td0||(b.date===td0&&nowM()>b.m+10));
   return `<div role="button" tabindex="0" class="cd ${b.status} ${sl?'hassl':''} ${span>1?'multi':''} ${PM&&PM.kind==='move'&&PM.id===b.id?'moving':''}" data-card="${esc(b.id)}" ${pg>=1?'data-tup="1"':''} style="${pgS}left:${left}px;width:${w}px;${span>1?`bottom:auto;height:${span*ROWH-8}px`:''}">
-  <div class="c1"><i class="bd ${b.source==='walkin'?'w':''}">${b.source==='walkin'?'現':'訂'}</i><b>${esc(b.time)}</b>${paidOK(b.phone,b.date)?'<em class="paidb">已付訂金</em>':''}<small>${b.taker?esc(b.taker)+' 接・':''}${b.source==='walkin'?'現場':b.source==='phone'?'電話':'線上'}${cd?' '+(cd.getMonth()+1)+'月'+cd.getDate()+'日建立':''}</small><em class="st ${late?'x':c}">${late?'逾時 '+(b.date<td0?'':(nowM()-b.m)+' 分'):l}</em></div>
+  ${SELCARD===b.id?`<button type="button" class="edbtn" data-edit="${esc(b.id)}">編輯</button>`:''}<div class="c1"><i class="bd ${b.source==='walkin'?'w':''}">${b.source==='walkin'?'現':'訂'}</i><b>${esc(b.time)}</b>${paidOK(b.phone,b.date)?'<em class="paidb">已付訂金</em>':''}<small>${b.taker?esc(b.taker)+' 接・':''}${b.source==='walkin'?'現場':b.source==='phone'?'電話':'線上'}${cd?' '+(cd.getMonth()+1)+'月'+cd.getDate()+'日建立':''}</small><em class="st ${late?'x':c}">${late?'逾時 '+(b.date<td0?'':(nowM()-b.m)+' 分'):l}</em></div>
   <div class="c2">${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}${(()=>{if(b.status!=='booked'&&b.status!=='arrived')return '';const n=(b.adults||0)+(b.kids||0),st=seatsOf(tIds(b).join('+'));return st&&st<n?`<em class="shortb">⚠ 座位少 ${n-st} 位</em>`:''})()}</div>
   <div class="c3">${(()=>{const g=ghOf(b);return g&&(g.noshow||g.cancel)?`<span class="ghb">${g.noshow?"未到"+g.noshow:""}${g.noshow&&g.cancel?" ":""}${g.cancel?"取消"+g.cancel:""}</span>`:g&&g.visit>1?`<span class="ghb ok">熟客 ${g.visit}</span>`:""})()}${b.phone?esc(b.phone.replace(/^(\d{4})(\d{3})(\d{3})$/,'$1 $2 $3')):'未留電話號碼'}${sl&&(b.kids||b.chairs)?`・童 ${b.kids||0}${b.chairs?' 椅 '+b.chairs:''}`:''}</div>
   ${info?`<div class="c4">${esc(info)}</div>`:''}
@@ -1542,7 +1543,7 @@ function bindMenu(){
   document.querySelectorAll('[data-mnd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？';return}const i=+b.dataset.mnd;const m=MENU[i];const A=await claude.use('assets');try{await A?.delete(m.id)}catch(e){}save(MENU.filter((_,k)=>k!==i))});
 }
 function showMenu(){if(!MENU.length)return;openModal(`<h2 style="margin:0 0 12px">菜單</h2><div class="mnview">${MENU.map(m=>/pdf/.test(m.type||'')?`<a class="mnpdf" href="${esc(m.url)}" target="_blank" rel="noopener">開啟 PDF 菜單<small>${esc(m.name||'')}</small></a>`:`<img src="${esc(m.url)}" alt="菜單" loading="lazy">`).join('')}</div><a class="btn igb" href="https://www.instagram.com/piepai_qingpu/" target="_blank" rel="noopener">IG 看當日甜點與現貨蛋糕　@piepai_qingpu</a>`);$('mbox').classList.add('wide')}
-let PM=null;
+let PM=null,SELCARD=null;
 let DRAG=null,DRAGPEND=false,DRAGJUST=0;
 function dragSetup(){if(window.__dragOn)return;window.__dragOn=1;
   const xy=e=>{const t=e.touches?.[0]||e.changedTouches?.[0]||e;return [t.clientX,t.clientY]};
