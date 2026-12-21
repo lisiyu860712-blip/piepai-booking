@@ -1220,7 +1220,7 @@ function renderStaff(){
       const cards=live.filter(b=>{const ids=ordT(tIds(b));return contig(ids)?ids[0]===t.id:ids.includes(t.id)}).sort((a,b)=>(a.status==='cleared')-(b.status==='cleared')).reverse().map(cardHTML).join('');
       const canJ=!t.round&&(cfg.groups||[]).some(g=>g.includes(t.id));
       const pst=PM?(PM.sel.includes(t.id)?'on':pmFree.has(t.id)?'free':'busy'):'';
-      return `<div class="tr ${i%2?'odd':''} ${pst?'pm-'+pst:''}" data-row="${esc(t.id)}"><div class="th ${t.round?'rdt':''}" ${PM&&pst!=='busy'?`data-pt="${esc(t.id)}" role="button" tabindex="0" aria-pressed="${pst==='on'}"`:''}>${PM?`<i class="pmk">${pst==='on'?'✓':''}</i>`:''}<b>${esc(t.id)}${!t.round&&canJ?' (可併)':''}</b><span>${t.seats<=2?'1-2':t.seats<=4?'3-4':'5-'+t.seats} 人桌</span></div><div class="lane" style="width:${W}px">${NFP&&!PM&&NF&&String(NF.table||'').split('+')[0]===t.id?`<div class="pmsel" style="left:${(NF.m-OPEN)*PX+2}px;width:${NF.dur*PX-4}px"><span>${NF.edit?'修改':'新增'}</span></div>`:''}${pst==='on'?`<div class="pmsel" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span class="pmv">✓</span></div>`:pst==='free'?`<div class="pmsel pmfree" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span class="pmv"></span></div>`:''}${cards}</div></div>`}).join('');
+      return `<div class="tr ${i%2?'odd':''} ${pst?'pm-'+pst:''}" data-row="${esc(t.id)}"><div class="th ${t.round?'rdt':''}" ${PM?`data-pt="${esc(t.id)}" role="button" tabindex="0" aria-pressed="${pst==='on'}"`:''}>${PM?`<i class="pmk">${pst==='on'?'✓':''}</i>`:''}<b>${esc(t.id)}${!t.round&&canJ?' (可併)':''}</b><span>${t.seats<=2?'1-2':t.seats<=4?'3-4':'5-'+t.seats} 人桌</span></div><div class="lane" style="width:${W}px">${NFP&&!PM&&NF&&String(NF.table||'').split('+')[0]===t.id?`<div class="pmsel" style="left:${(NF.m-OPEN)*PX+2}px;width:${NF.dur*PX-4}px"><span>${NF.edit?'修改':'新增'}</span></div>`:''}${pst==='on'?`<div class="pmsel" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span class="pmv">✓</span></div>`:(pst==='free'||pst==='busy')?`<div class="pmsel pmfree" style="left:${(PM.m-OPEN)*PX+2}px;width:${PM.ms.length*STEP*PX-4}px"><span class="pmv"></span></div>`:''}${cards}</div></div>`}).join('');
     const band=PM?`<div class="pmband" style="left:${LW+(PM.m-OPEN)*PX}px;width:${PM.ms.length*STEP*PX}px"></div>`:'';
     const nowX=band+(isToday&&nowM()>=OPEN&&nowM()<CLOSE?`<div class="now" style="left:${LW+(nowM()-OPEN)*PX}px"></div>`:'');
     body=`<div class="tl" id="tl"><div class="tin" style="width:${LW+W+EW}px"><div class="thead"><div class="corner"><button type="button" id="ntc1" class="ntcorner ${NOTES.length?'has':''}" aria-expanded="${NOTEO}">${NOTES.length?`<span>${esc(NOTES[NOTES.length-1].text)}</span>${NOTES.length>1?`<i>${NOTES.length}</i>`:''}`:'<span>＋ 備註</span>'}</button></div>${head}<div class="hc hcend" style="width:${EW}px"><b>${hm(CLOSE)}</b></div></div>
@@ -1346,6 +1346,7 @@ async function saveEdit(){const b=bookings.find(x=>x.id===NF.edit);if(!b)return 
     else await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,ed,...pos,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null});
   }catch(e){return '儲存失敗，請再試一次'}
   NF=null;NFP=false;render();return null}
+async function claimSoft(date,nt,ms,bid){if(await claim(date,nt,ms,bid))return;for(const tid of String(nt).split('+')){if(!await claim(date,tid,ms,bid))for(const m of ms){try{await claim(date,tid,[m],bid)}catch(e){}}}}
 function openCard(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;const EDS={title:b.title||''};const[l,c]=ST[b.status]||['',''];
   const acts=[];
@@ -1605,7 +1606,7 @@ function startMove(id){
   PM={kind:'move',id,date:b.date,m:ms[0],ms,ign:b.id,sel:[...tIds(b)],need:party(b),label:(b.name||'現場客人')+(b.title||'')};sview='time';render();
 }
 function pmToggle(id){if(!PM||!id)return;PM.warned=false;const fr=new Set(freeSingles(staffDate,null,PM.ign,PM.ms).map(t=>t.id));
-  if(PM.sel.includes(id))PM.sel=PM.sel.filter(i=>i!==id);else if(fr.has(id))PM.sel.push(id);render()}
+  if(PM.sel.includes(id))PM.sel=PM.sel.filter(i=>i!==id);else PM.sel.push(id);render()}
 function pmBar(){const need=PM.kind==='walk'?PM.adults+PM.kids:PM.need,seats=pmSeats();
   const st=(k,l,mn,mx)=>`<div class="pms"><span>${l}</span><button data-pms="${k}|-1" ${PM[k]<=mn?'disabled':''} aria-label="減少${l}">−</button><b>${PM[k]}</b><button data-pms="${k}|1" ${PM[k]>=mx?'disabled':''} aria-label="增加${l}">+</button></div>`;
   return `<div class="pmbar"><div class="pm1">${PM.kind==='walk'?`<b>現場入座</b><select id="pmt" aria-label="入座時間">${times15.map(t=>`<option value="${t}" ${t===PM.m?'selected':''}>${hm(t)}</option>`).join('')}</select>${st('adults','大人',1,20)}${st('kids','小孩',0,10)}`:(PM.kind==='pick'?`<b>選桌・${PM.need} 位</b>`:`<b>換桌／併桌：${esc(PM.label)}・${PM.need} 位</b>`)}</div>
@@ -1617,10 +1618,10 @@ function bindPm(){
   $('pmok').onclick=async()=>{const need=PM.kind==='walk'?PM.adults+PM.kids:PM.need;const btn=$('pmok');btn.disabled=true;const ids=ordT(PM.sel),nt=ids.join('+');const P=PM;
     if(P.kind==='pick'){NF.table=nt;NF.tap=null;NF.tbOpen=false;PM=null;render();return}
     if(P.kind==='walk'){const ref=db.collection('bookings').doc();
-      if(!await claim(P.date,nt,P.ms,ref.id)){$('pme').textContent='有桌子剛被占用，請重選';btn.disabled=false;return}
+      await claimSoft(P.date,nt,P.ms,ref.id);
       await ref.set({date:P.date,time:hm(P.m),m:P.m,table:nt,tables:ids,blocks:P.ms,adults:P.adults,kids:P.kids,chairs:0,name:'',title:'',phone:'',note:'',source:'walkin',status:'arrived',createdAt:new Date().toISOString()});
     }else{const b=bookings.find(x=>x.id===P.id);if(!b){PM=null;render();return}await adopt(b);
-      if(!await claim(b.date,nt,P.ms,b.id)){$('pme').textContent='有桌子剛被占用，請重選';btn.disabled=false;return}
+      await claimSoft(b.date,nt,P.ms,b.id);
       for(const tid of tIds(b).filter(i=>!ids.includes(i)))for(const m of b.blocks||[]){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
       try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:b.blocks,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){$('pme').textContent='更新失敗，請再試一次';btn.disabled=false;return}
     }
