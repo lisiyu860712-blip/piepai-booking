@@ -614,6 +614,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
 .pmv{font-size:28px;line-height:1}.pmsel.pmfree{background:transparent!important;border:2px dashed #c4804a99!important;box-shadow:none!important}.pmsel.pmfree .pmv{width:30px;height:30px;border:2.5px solid #c4804a;border-radius:50%;background:#fff}
+.nfmeta{margin:10px 2px 0;font-size:12px;line-height:1.6;color:var(--mute,#8b7a6c)}.nfedwho{margin:0;font-size:13px;color:var(--mute,#8b7a6c)}.nfedwhob{display:flex;flex-wrap:wrap;gap:8px}.nfedwhob .btn{flex:1 1 30%;min-height:46px}
 .dgline{position:fixed;bottom:0;width:0;border-left:2px dashed #c4804a;z-index:70;pointer-events:none}.dgtime{position:fixed;transform:translate(-50%,-50%);background:#c4804a;color:#fff;font-weight:800;font-size:17px;padding:5px 14px;border-radius:999px;z-index:71;pointer-events:none;box-shadow:0 4px 12px #0003;white-space:nowrap}
 .cd:has(.edbtns) .c3{visibility:hidden}.edbtns{position:absolute;left:10px;top:62px;z-index:5;display:flex;flex-direction:row;gap:6px}.edbtns .edbtn{min-height:36px!important;padding:0 14px!important;font-size:15px!important;box-shadow:none!important}.edbtn.alt{background:#fff!important;color:#3a2e26!important;border:1.5px solid #c4804a!important}
 .edbtn{white-space:nowrap;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#c4804a;color:#fff;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 12px #0003;cursor:pointer}
@@ -1157,7 +1158,7 @@ let reqs=[],local=[],unsubReq=null,ALLB=[],GH={};
 const ghOf=b=>b.phone&&GH[b.phone]?GH[b.phone]:null;
 const ghBadge=b=>{const g=ghOf(b);if(!g)return '';const t=[];if(g.visit)t.push(`來店 ${g.visit} 次`);if(g.cancel)t.push(`取消 ${g.cancel}`);if(g.noshow)t.push(`未到 ${g.noshow}`);return t.join('・')};
 function combine(){const ov={};for(const b of local)ov[b.id]=b;
-  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;if(o.m!=null&&o.time){r.m=o.m;r.time=o.time}if(o.ed&&typeof o.ed==='object'){Object.assign(r,o.ed);r._ed=o.ed}return r});
+  const online=reqs.map(b=>{const o=ov[b.id];if(!o)return b;const gw=b.cancelledBy==='guest'&&b.status==='cancelled'&&String(b.changedAt||'')>String(o.changedAt||'');const r={...b,removed:!!o.removed,status:gw?'cancelled':o.status,clearedM:o.clearedM,relFrom:o.relFrom,changedAt:gw?b.changedAt:o.changedAt};if(o.tables){r.tables=o.tables;r.table=o.table}if(o.blocks)r.blocks=o.blocks;if(o.m!=null&&o.time){r.m=o.m;r.time=o.time}if(o.ed&&typeof o.ed==='object'){Object.assign(r,o.ed);r._ed=o.ed}if(o.editedAt){r.editedAt=o.editedAt;r.editedBy=o.editedBy||''}return r});
   ALLB=[...online,...local.filter(isLocal)].filter(b=>!b.removed).map(b=>b.blocks?{...b,blocks:normBl(b.blocks)}:b);
   GH=Object.create(null);const td=ds(new Date());for(const b of ALLB){const ph=b.phone;if(typeof ph!=='string'||!/^\d{8,12}$/.test(ph))continue;const g=GH[ph]||(GH[ph]={visit:0,cancel:0,noshow:0,total:0,last:''});g.total++;if(b.status==='arrived'||b.status==='cleared'||(b.status==='booked'&&b.date<td&&false))g.visit++;if(b.status==='cancelled')g.cancel++;if(b.status==='noshow')g.noshow++;if((b.status==='arrived'||b.status==='cleared')&&b.date>g.last)g.last=b.date}
   bookings=ALLB.filter(b=>b.date===staffDate).sort((a,b)=>a.m-b.m);safeRender();
@@ -1277,7 +1278,7 @@ function cardHTML(b){
   const pgS=pg<0?'':pg>=1?'background:var(--tup);':`background:linear-gradient(to right,var(--tfill) ${(pg*100).toFixed(1)}%,var(--cardbg) ${(pg*100).toFixed(1)}%);`;
   const sl=(b.status==='booked'||b.status==='arrived')&&!PM&&w>=150;const td0=ds(new Date());const late=b.status==='booked'&&(b.date<td0||(b.date===td0&&nowM()>b.m+10));
   return `<div role="button" tabindex="0" class="cd ${b.status} ${sl?'hassl':''} ${span>1?'multi':''} ${PM&&PM.kind==='move'&&PM.id===b.id?'moving':''}" data-card="${esc(b.id)}" ${pg>=1?'data-tup="1"':''} style="${pgS}left:${left}px;width:${w}px;${span>1?`bottom:auto;height:${span*ROWH-8}px`:''}">
-  ${SELCARD===b.id?`<div class="edbtns"><button type="button" class="edbtn" data-edit="${esc(b.id)}">換桌</button><button type="button" class="edbtn alt" data-einfo="${esc(b.id)}">改資料</button></div>`:''}<div class="c1"><i class="bd ${b.source==='walkin'?'w':''}">${b.source==='walkin'?'現':'訂'}</i><b>${esc(b.time)}</b>${paidOK(b.phone,b.date)?'<em class="paidb">已付訂金</em>':''}<small>${b.source==='walkin'?'現場':b.source==='phone'?'電話':'線上'}${cd?' '+(cd.getMonth()+1)+'月'+cd.getDate()+'日建立':''}</small><em class="st ${late?'x':c}">${late?'逾時 '+(b.date<td0?'':(nowM()-b.m)+' 分'):l}</em></div>
+  ${SELCARD===b.id?`<div class="edbtns"><button type="button" class="edbtn" data-edit="${esc(b.id)}">換桌</button><button type="button" class="edbtn alt" data-einfo="${esc(b.id)}">改資料</button></div>`:''}<div class="c1"><i class="bd ${b.source==='walkin'?'w':''}">${b.source==='walkin'?'現':'訂'}</i><b>${esc(b.time)}</b>${paidOK(b.phone,b.date)?'<em class="paidb">已付訂金</em>':''}<small>${b.source==='walkin'?'現場':b.source==='phone'?'電話':'線上'}</small><em class="st ${late?'x':c}">${late?'逾時 '+(b.date<td0?'':(nowM()-b.m)+' 分'):l}</em></div>
   <div class="c2">${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}${(()=>{if(b.status!=='booked'&&b.status!=='arrived')return '';const n=(b.adults||0)+(b.kids||0),st=seatsOf(tIds(b).join('+'));return st&&st<n?`<em class="shortb">⚠ 座位少 ${n-st} 位</em>`:''})()}</div>
   <div class="c3">${(()=>{const g=ghOf(b);return g&&(g.noshow||g.cancel)?`<span class="ghb">${g.noshow?"未到"+g.noshow:""}${g.noshow&&g.cancel?" ":""}${g.cancel?"取消"+g.cancel:""}</span>`:g&&g.visit>1?`<span class="ghb ok">熟客 ${g.visit}</span>`:""})()}${b.phone?esc(b.phone.replace(/^(\d{4})(\d{3})(\d{3})$/,'$1 $2 $3')):'未留電話號碼'}${sl&&(b.kids||b.chairs)?`・童 ${b.kids||0}${b.chairs?' 椅 '+b.chairs:''}`:''}</div>
   ${info?`<div class="c4">${esc(info)}</div>`:''}
@@ -1293,7 +1294,7 @@ async function setBlocks(id,n){
   return null;
 }
 async function adjDur(id,d){const b=bookings.find(x=>x.id===id);if(!b)return '找不到這筆訂位';return setBlocks(id,(b.blocks?.length||0)+d)}
-function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{})}}
+function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{}),...(b.editedAt?{editedAt:b.editedAt,editedBy:b.editedBy||''}:{})}}
 function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</span><input id="ed_${k}" type="number" inputmode="numeric" min="${mn}" max="30" value="${v||0}"></label>`;
   return `<div class="edr1"><label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="姓名"></label>
   <div class="edl"><span>稱謂</span><button type="button" class="edtt ${E.title?'on':''}" id="edtt">${E.title||'✓'}</button></div>
@@ -1327,7 +1328,7 @@ function startEdit(id){const b=bookings.find(x=>x.id===id);if(!b)return;closeMod
   const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);
   NF={tab:b.source==='walkin'?'walk':'resv',m:b.m,dur:bl.length*STEP,adults:b.adults||1,kids:b.kids||0,chairs:b.chairs||0,phone:b.phone||'',email:b.email||'',last:b.name||'',first:'',title:b.title||'',note:b.note||'',table:b.table,err:'',edit:b.id};
   NFP=true;if(sview!=='time'&&sview!=='new')sview='time';render()}
-async function saveEdit(){const b=bookings.find(x=>x.id===NF.edit);if(!b)return '找不到這筆訂位';
+async function saveEdit(who){const b=bookings.find(x=>x.id===NF.edit);if(!b)return '找不到這筆訂位';
   if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.bad='ph';return '手機號碼有誤，請確認是 09 開頭共 10 碼'}
   if(!NF.phone&&b.source!=='walkin'){NF.bad='ph';return '訂位請留手機號碼'}
   NF.bad='';
@@ -1342,8 +1343,8 @@ async function saveEdit(){const b=bookings.find(x=>x.id===NF.edit);if(!b)return 
       const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
       for(const tid of tIds(b))for(const m of ob)if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}}
     const pos={m:nm,time:hm(nm),blocks:nb,table:ids.join('+'),tables:ids};
-    if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed,...pos})}
-    else await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,ed,...pos,clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null});
+    if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed,...pos,editedBy:who||'',editedAt:new Date().toISOString()})}
+    else await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,ed,...pos,editedBy:who||'',editedAt:new Date().toISOString(),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null});
   }catch(e){return '儲存失敗，請再試一次'}
   NF=null;NFP=false;render();return null}
 async function claimSoft(date,nt,ms,bid){if(await claim(date,nt,ms,bid))return;for(const tid of String(nt).split('+')){if(!await claim(date,tid,ms,bid))for(const m of ms){try{await claim(date,tid,[m],bid)}catch(e){}}}}
@@ -1422,7 +1423,7 @@ function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nf
   const st=(k,l)=>`<button type="button" class="nfk ${NF.kp===k?'on':''}" data-nfk="${k}" aria-pressed="${NF.kp===k}"><span>${l}</span><b>${NF[k]}</b></button>`;
   const pad=NF.kp?`<div class="nfpad" role="group" aria-label="輸入人數">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-nkey="${n}">${n}</button>`).join('')}${NF.kp==='th'||NF.kp==='tm'?'<button type="button" data-nkey="clr" class="nx">清除</button>':`<button type="button" data-nkey="next" class="nx">${NF.kp==='chairs'?'完成':'NEXT'}</button>`}<button type="button" data-nkey="0">0</button><button type="button" data-nkey="ok" class="ok">OK</button></div>`:'';
   return `<form id="nf" class="nfl" novalidate>
-  ${NF.edit?`<div class="nfedh"><b>修改訂位</b>${(()=>{const bb=bookings.find(x=>x.id===NF.edit);return bb?(bb.source!=='walkin'?`<span class="st">代號 ${esc(String(bb.id).slice(-6).toUpperCase())}</span>`:'')+`<span class="st">${bb.taker?'接單：'+esc(bb.taker):bb.source==='online'?'線上訂位':'接單：未填'}</span>`:''})()}</div>`:`<div class="nftab"><button type="button" data-nft="resv" aria-pressed="${NF.tab==='resv'}">新增訂位</button><button type="button" data-nft="walk" aria-pressed="${NF.tab==='walk'}">新增現場</button></div>`}
+  ${NF.edit?`<div class="nfedh"><b>修改訂位</b>${(()=>{const bb=bookings.find(x=>x.id===NF.edit);return bb?(bb.source!=='walkin'?`<span class="st">代號 ${esc(String(bb.id).slice(-6).toUpperCase())}</span>`:''):''})()}</div>`:`<div class="nftab"><button type="button" data-nft="resv" aria-pressed="${NF.tab==='resv'}">新增訂位</button><button type="button" data-nft="walk" aria-pressed="${NF.tab==='walk'}">新增現場</button></div>`}
   <div class="nftime"><label class="nfd nfdp" role="button" tabindex="0" id="nfdate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 <em>星期${WK[d.getDay()]}</em><span class="nfdc">更改</span></label>
   <div class="nfm"><div class="nftm"><button type="button" class="nfseg ${NF.kp==='th'?'on':''}" data-nfk="th" aria-pressed="${NF.kp==='th'}" aria-label="輸入小時">${nfSeg('th')}</button><span class="nfcol">:</span><button type="button" class="nfseg ${NF.kp==='tm'?'on':''}" data-nfk="tm" aria-pressed="${NF.kp==='tm'}" aria-label="輸入分鐘">${nfSeg('tm')}</button></div></div>
   ${NF.kp==='th'||NF.kp==='tm'?pad:''}<div class="nfdur"><label class="nfsel nfdsel"><span>⌛ 用餐 ${NF.dur} 分鐘 ▾</span><select id="nfdsel" aria-label="用餐時間">${Array.from({length:20},(_,i)=>(i+1)*15).map(v=>`<option value="${v}" ${v===NF.dur?'selected':''}>${v} 分鐘</option>`).join('')}</select></label></div></div>
@@ -1436,7 +1437,7 @@ function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nf
   </div>
   <div class="nfbox"><div class="nfr nftb"><span>桌號</span>${NF.tbOpen?`<div class="nfopts">${opts.length?`<button type="button" data-nftb="" aria-pressed="${!NF.table}">自動</button>`+opts.slice(0,12).map(o=>`<button type="button" data-nftb="${esc(o.id)}" aria-pressed="${NF.table===o.id}">${esc(o.id.replace(/\+/g,'＋'))}</button>`).join(''):'<em>這個時段沒有適合的空桌，可以到時間軸手動併桌</em>'}</div>`:`<b class="nftbv">${NF.table?esc(String(NF.table).replace(/\+/g,'＋'))+' 號桌':(opts.length?'自動配桌：'+esc(opts[0].id.replace(/\+/g,'＋'))+' 號桌':'<em>沒有空桌</em>')}</b><button type="button" class="nftbch" id="nftbch">更改</button>`}</div>${(()=>{const tid=NF.table||opts[0]?.id;if(!tid)return '';const n=NF.adults+NF.kids,st=seatsOf(tid);return st<n?`<p class="nfwarn">⚠ 只有 ${st} 個座位，少了 ${n-st} 位，請到時間軸再併桌</p>`:`<p class="nfok2">共 ${st} 個座位</p>`})()}</div>
   <div class="err" id="nfe">${esc(NF.err)}</div>
-  ${NF.edit?`<div class="nfedb"><button type="submit" class="btn nfok" data-tks="__edit">儲存修改</button><div class="nfedb2"><button type="button" class="btn alt" id="nfdet">換桌／併桌</button><button type="button" class="btn alt danger" id="nfdel">${NF.delok?'確定刪除？再按一次':'刪除訂位'}</button></div></div>`:((cfg.staff||[]).length?`<div class="nftkb"><p>誰接的？點名字完成${NF.tab==='walk'?'入座':'排入'}</p><div>${(cfg.staff||[]).map(n=>`<button type="submit" class="btn nfok" data-tks="${esc(n)}" ${canSave?'':'disabled'}>${esc(n)}</button>`).join('')}</div></div>`:`<div class="nftkb empty"><p>還沒有店員名單，請先到設定新增人員</p><button type="button" class="btn alt" id="gostf">前往設定店員</button></div>`)}
+  ${NF.edit?`<div class="nfedb">${(cfg.staff||[]).length?`<p class="nfedwho">誰修改的？點名字儲存</p><div class="nfedwhob">${cfg.staff.map(n=>`<button type="submit" class="btn nfok" data-tks="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:`<button type="submit" class="btn nfok" data-tks="">儲存修改</button>`}<div class="nfedb2"><button type="button" class="btn alt" id="nfdet">換桌／併桌</button><button type="button" class="btn alt danger" id="nfdel">${NF.delok?'確定刪除？再按一次':'刪除訂位'}</button></div>${(()=>{const bb=bookings.find(x=>x.id===NF.edit);if(!bb)return '';const f=s=>{const d=new Date(s);return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())};return `<p class="nfmeta">${bb.taker?'接單：'+esc(bb.taker):bb.source==='online'?'客人線上訂位':'接單：未填'}${bb.createdAt?'・建立 '+f(bb.createdAt):''}${bb.editedAt?`<br>最後修改：${bb.editedBy?esc(bb.editedBy):'拖移調整'}・${f(bb.editedAt)}`:''}</p>`})()}</div>`:((cfg.staff||[]).length?`<div class="nftkb"><p>誰接的？點名字完成${NF.tab==='walk'?'入座':'排入'}</p><div>${(cfg.staff||[]).map(n=>`<button type="submit" class="btn nfok" data-tks="${esc(n)}" ${canSave?'':'disabled'}>${esc(n)}</button>`).join('')}</div></div>`:`<div class="nftkb empty"><p>還沒有店員名單，請先到設定新增人員</p><button type="button" class="btn alt" id="gostf">前往設定店員</button></div>`)}
   </form>
 `}
 function newHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nfOpts();if(NF.table&&!opts.find(o=>o.id===NF.table))NF.table=null;
@@ -1476,7 +1477,7 @@ function bindNew(){
   const qi=$('nfq');if(qi)qi.oninput=()=>{NQ=qi.value;const pos=qi.selectionStart;render();const n=$('nfq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   {const g=$('gostf');if(g)g.onclick=()=>{NFP=false;sview='set';STAB='staff';render()}}
   f.onsubmit=async e=>{e.preventDefault();keep();NF.err='';NF.kp=null;if(NF.adults<1)NF.adults=1;const sub=e.submitter;
-    if(NF.edit){const r=await saveEdit();if(r){NF.err=r;render()}return}
+    if(NF.edit){const r=await saveEdit(sub?.dataset.tks||'');if(r){NF.err=r;render()}return}
     const tkv=sub?.dataset.tks||'';if(!tkv){NF.err='請點接單人的名字';render();return}
     if(NF.tab!=='walk'&&!NF.phone){NF.err='新增訂位請填手機號碼（現場可不填）';NF.bad='ph';render();return}
     if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.err='手機號碼有誤，請確認是 09 開頭共 10 碼';NF.bad='ph';render();return}
@@ -1591,7 +1592,7 @@ async function dgMove(b,nm,ids){const nb=dgBlocks(b,nm),nt=ids.join('+');if(!nb.
   if(!await claim(b.date,nt,nb,b.id)){for(const tid of ids){if(!await claim(b.date,tid,nb,b.id))for(const m of nb){try{await claim(b.date,tid,[m],b.id)}catch(e){}}}}
   const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
   for(const tid of tIds(b))for(const m of (b.blocks||[]))if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
-  try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
+  try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb,editedBy:'',editedAt:new Date().toISOString()}))(b):{date:b.date,status:b.status,override:true,...ovx(b),editedBy:'',editedAt:new Date().toISOString(),blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
   return null}
 function pmSeats(){const by=Object.fromEntries((cfg.tables||[]).map(t=>[t.id,t]));return PM.sel.reduce((a,i)=>a+(by[i]?.seats||0),0)}
 function startWalk(tid,m){
