@@ -613,7 +613,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
-.edbtns{position:absolute;left:calc(100% + 24px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:6px}.edbtn.alt{background:#fff!important;color:#3a2e26!important;border:1.5px solid #c4804a!important}
+.edbtns{position:absolute;right:112px;top:36px;z-index:5;display:flex;flex-direction:row;gap:6px}.edbtns .edbtn{min-height:36px!important;padding:0 14px!important;font-size:15px!important;box-shadow:none!important}.edbtn.alt{background:#fff!important;color:#3a2e26!important;border:1.5px solid #c4804a!important}
 .edbtn{white-space:nowrap;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#c4804a;color:#fff;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 12px #0003;cursor:pointer}
 .nfedh{display:flex;align-items:center;gap:10px;padding:4px 2px 10px;font-size:18px}.nfedb{display:grid;gap:8px;margin-top:6px}.nfedb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nfedb2 .btn{min-height:44px;font-size:15px}
 .edtt{min-width:4.2em;min-height:38px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--cardbg,#fff);font:inherit;font-size:16px;color:var(--mute,#8b7a6c);cursor:pointer}.edtt.on{background:var(--ink,#3a2e26);border-color:var(--ink,#3a2e26);color:#fff}
@@ -1572,12 +1572,11 @@ function dragTarget(d,x,y){const b=d.b,o=(cfg.tables||[]).map(t=>t.id),cur=ordT(
   return {nm,ids,ok:ids.every(i=>fr.has(i)),same:nm===b.m&&ids.join('+')===cur.join('+')}}
 function dgBlocks(b,nm){const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);return bl.map(x=>x+nm-b.m).filter(x=>x<CLOSE)}
 function dragMove(d,x,y){d.c.style.transform=`translate(${d.dx}px,${d.dy}px)`;const t=dragTarget(d,x,y);d.tg=t;
-  d.lab.textContent=t.ids?`${hm(t.nm)}・${t.ids.join('＋')} 號桌${t.ok||t.same?'':'（有人）'}`:'超出範圍';d.lab.classList.toggle('bad',!t.ids||(!t.ok&&!t.same))}
+  d.lab.textContent=t.ids?`${hm(t.nm)}・${t.ids.join('＋')} 號桌`:'超出範圍';d.lab.classList.toggle('bad',!t.ids)}
 function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remove('dragging');d.lab?.remove();
   if(!t||t.same||!t.ids){render();return}
-  if(!t.ok){render();flash('那個位置已經有訂位，無法移過去');return}
   const cur=ordT(tIds(b)),tc=t.nm!==b.m;render();
-  if(!tc){(async()=>{const r=await dgMove(b,t.nm,t.ids);if(r)flash(r);render()})();return}
+  {(async()=>{const r=await dgMove(b,t.nm,t.ids);if(r)flash(r);render()})();return}
   openModal(`<h3 style="margin:0 0 10px">移動訂位</h3><p style="margin:0 0 8px"><b>${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}</b>・${party(b)} 位</p>
   <p style="margin:0 0 4px">原本：${esc(b.time)}・${esc(cur.join('＋'))} 號桌</p><p style="margin:0 0 10px">改為：<b>${hm(t.nm)}・${esc(t.ids.join('＋'))} 號桌</b></p>
   ${tc?`<p class="nfwarn">要把時間${t.nm<b.m?'提早':'延後'} ${Math.abs(t.nm-b.m)} 分鐘，從 ${esc(b.time)} 改到 ${hm(t.nm)} 嗎？</p>`:''}
@@ -1586,7 +1585,7 @@ function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remo
   $('dgok').onclick=async()=>{const k=$('dgok');k.disabled=true;k.textContent='移動中…';const r=await dgMove(b,t.nm,t.ids);if(r){$('dge').textContent=r;k.disabled=false;k.textContent='確定移動';return}closeModal();render()}}
 async function dgMove(b,nm,ids){const nb=dgBlocks(b,nm),nt=ids.join('+');if(!nb.length)return '時間超出營業時間';
   await adopt(b);
-  if(!await claim(b.date,nt,nb,b.id))return '那個位置剛被占用，請再試一次';
+  if(!await claim(b.date,nt,nb,b.id)){for(const tid of ids){if(!await claim(b.date,tid,nb,b.id))for(const m of nb){try{await claim(b.date,tid,[m],b.id)}catch(e){}}}}
   const keep=new Set(ids.flatMap(t=>nb.map(m=>t+'|'+m)));
   for(const tid of tIds(b))for(const m of (b.blocks||[]))if(!keep.has(tid+'|'+m)){try{await db.collection('slots').doc(b.date+'_'+tid+'_'+hm(m).replace(':','')).delete()}catch(e){}}
   try{await db.collection('bookings').doc(b.id).set(isLocal(b)?(({id,...r})=>({...r,table:nt,tables:ids,m:nm,time:hm(nm),blocks:nb}))(b):{date:b.date,status:b.status,override:true,...ovx(b),blocks:nb,m:nm,time:hm(nm),clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,table:nt,tables:ids})}catch(e){return '更新失敗，請再試一次'}
