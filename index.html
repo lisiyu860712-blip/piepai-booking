@@ -1577,9 +1577,10 @@ function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remo
   if(!t||t.same||!t.ids){render();return}
   if(!t.ok){render();flash('那個位置已經有訂位，無法移過去');return}
   const cur=ordT(tIds(b)),tc=t.nm!==b.m;render();
+  if(!tc){(async()=>{const r=await dgMove(b,t.nm,t.ids);if(r)flash(r);render()})();return}
   openModal(`<h3 style="margin:0 0 10px">移動訂位</h3><p style="margin:0 0 8px"><b>${esc(b.name||(b.source==='walkin'?'現場客人':'未留姓名'))} ${esc(b.title||'')}</b>・${party(b)} 位</p>
   <p style="margin:0 0 4px">原本：${esc(b.time)}・${esc(cur.join('＋'))} 號桌</p><p style="margin:0 0 10px">改為：<b>${hm(t.nm)}・${esc(t.ids.join('＋'))} 號桌</b></p>
-  ${tc?`<p class="nfwarn">⚠ 時間從 ${esc(b.time)} 改到 ${hm(t.nm)}，請記得通知客人${b.phone?' '+esc(b.phone):''}</p>`:''}
+  ${tc?`<p class="nfwarn">要把時間${t.nm<b.m?'提早':'延後'} ${Math.abs(t.nm-b.m)} 分鐘，從 ${esc(b.time)} 改到 ${hm(t.nm)} 嗎？</p>`:''}
   <p class="err" id="dge"></p><div style="display:flex;gap:10px;margin-top:12px"><button type="button" class="btn alt" id="dgno" style="flex:1">取消</button><button type="button" class="btn" id="dgok" style="flex:1">確定移動</button></div>`);
   $('dgno').onclick=()=>closeModal();
   $('dgok').onclick=async()=>{const k=$('dgok');k.disabled=true;k.textContent='移動中…';const r=await dgMove(b,t.nm,t.ids);if(r){$('dge').textContent=r;k.disabled=false;k.textContent='確定移動';return}closeModal();render()}}
