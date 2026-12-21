@@ -609,7 +609,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--berry);outline:none;b
 .payr.ok{opacity:.75!important}
 .sumed{cursor:pointer;position:relative;outline:1.5px dashed transparent;transition:outline-color .15s}.sumed:active,.sumed:hover{outline-color:var(--line)}.sumhint{margin:0 0 6px;font-size:13px;color:var(--mute,#8b7a6c)}
 .edin{background:var(--soft,#f8f1e6);border-radius:12px;padding:10px 12px;margin:10px 0;gap:8px!important}
-.edr1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.edr2{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.edr1{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.edtm{margin-left:auto}.edin select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--cardbg,#fff);color:inherit;min-height:38px}.edr1>.edl:first-child{width:7.5em;flex:none}.edr2{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:end}
 .edin .edl,.edin .edn{gap:3px}.edin .edl>span,.edin .edn>span{font-size:12px}
 .edin input{padding:7px 10px!important;font-size:16px!important;border-radius:8px!important}.edin .edn input{font-size:17px!important;padding:7px 4px!important}
 .edin .nfti button{min-height:34px;padding:4px 10px}.edin #edok{min-height:42px;padding:8px}.edcall{margin-left:8px;font-size:13px;color:var(--berry2,#a0522d)}
@@ -1289,7 +1289,8 @@ async function adjDur(id,d){const b=bookings.find(x=>x.id===id);if(!b)return '�
 function ovx(b){return {m:b.m,time:b.time,...(b._ed?{ed:b._ed}:{})}}
 function edFields(b,E){const num=(k,l,v,mn)=>`<label class="edn"><span>${l}</span><input id="ed_${k}" type="number" inputmode="numeric" min="${mn}" max="30" value="${v||0}"></label>`;
   return `<div class="edr1"><label class="edl"><span>姓名</span><input id="ed_name" maxlength="20" value="${esc(b.name||'')}" placeholder="姓名"></label>
-  <div class="edl"><span>稱謂</span><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-edti="${x}" aria-pressed="${E.title===x}">${x}</button>`).join('')}</div></div></div>
+  <div class="edl"><span>&nbsp;</span><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-edti="${x}" aria-pressed="${E.title===x}">${x}</button>`).join('')}</div></div>
+  <label class="edl edtm"><span>訂位時間</span><select id="ed_time">${(()=>{const a=[];for(let m=OPEN;m<=LAST;m+=STEP)a.push(m);if(!a.includes(b.m))a.push(b.m);return a.sort((x,y)=>x-y)})().map(t=>`<option value="${t}" ${t===b.m?'selected':''}>${hm(t)}</option>`).join('')}</select></label></div>
   <div class="edr2"><label class="edl"><span>手機${b.phone?` <a href="tel:${esc(b.phone)}" class="edcall">撥打</a>`:''}</span><input id="ed_phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(b.phone||'')}" placeholder="09xxxxxxxx"></label>${num('adults','大人',b.adults,1)}${num('kids','小孩',b.kids,0)}${num('chairs','兒童椅',b.chairs,0)}</div>
   <label class="edl"><span>備註</span><input id="ed_note" maxlength="200" value="${esc(b.note||'')}" placeholder="備註"></label>
   ${b.email||b.purpose?`<p class="small" style="margin:0">${b.email?'Email：'+esc(b.email):''}${b.email&&b.purpose?'・':''}${b.purpose?'用餐目的：'+esc(b.purpose):''}</p>`:''}
@@ -1304,6 +1305,11 @@ function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok')
     if(ed.adults<1||ed.adults>30||ed.kids<0||ed.kids>30||ed.chairs<0||ed.chairs>30){er.textContent='人數請填 0–30（大人至少 1 位）';return}
     if(!ed.name)ed.title='';
     const k=$('edok');k.disabled=true;k.textContent='儲存中…';
+    const nm=+$('ed_time').value;
+    if(nm!==b.m){const ids=ordT(tIds(b)),fr=new Set(freeSingles(b.date,null,b.id,dgBlocks(b,nm)).map(t=>t.id));
+      if(!ids.every(i=>fr.has(i))){er.textContent=`${hm(nm)} 這張桌子已經有人，請改別的時間，或關閉後拖移訂位卡換桌`;k.disabled=false;k.textContent='儲存修改';return}
+      const r=await dgMove(isLocal(b)?{...b,...ed}:{...b,_ed:ed},nm,ids);if(r){er.textContent=r;k.disabled=false;k.textContent='儲存修改';return}
+      closeModal();flash(`已改到 ${hm(nm)}，請記得通知客人${ed.phone?' '+ed.phone:''}`);return}
     try{if(isLocal(b)){const{id:_i,_ed,_u,...r}=b;await db.collection('bookings').doc(b.id).set({...r,...ed})}
       else{await adopt(b);await db.collection('bookings').doc(b.id).set({date:b.date,status:b.status,override:true,...ovx(b),ed,blocks:b.blocks||[],clearedM:b.clearedM??null,relFrom:b.relFrom??null,changedAt:b.changedAt??null,...(b.tables&&tIds(b).length?{table:b.table,tables:tIds(b)}:{})})}}
     catch(x){er.textContent='儲存失敗，請再試一次';k.disabled=false;k.textContent='儲存修改';return}
