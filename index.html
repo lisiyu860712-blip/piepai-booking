@@ -1471,7 +1471,7 @@ function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nf
    <label class="nfr"><span>☎</span>${NF.phone&&GH[NF.phone]?`<em class="nfgh">${esc(ghBadge({phone:NF.phone}))}</em>`:""}<input id="nfph" type="tel" inputmode="numeric" placeholder="手機（選填）" value="${esc(NF.phone)}" class="${NF.bad==='ph'?'bad':''}" aria-invalid="${NF.bad==='ph'}"></label>
    <label class="nfr"><span>✉</span><input id="nfem" type="email" placeholder="信箱（選填）" value="${esc(NF.email)}"></label>
   </div>
-  <div class="nfbox"><div class="nfr nftb"><span>桌號</span>${NF.tbOpen?`<div class="nfopts">${opts.length?`<button type="button" data-nftb="" aria-pressed="${!NF.table}">自動</button>`+opts.slice(0,12).map(o=>`<button type="button" data-nftb="${esc(o.id)}" aria-pressed="${NF.table===o.id}">${esc(o.id.replace(/\+/g,'＋'))}</button>`).join(''):'<em>這個時段沒有適合的空桌，可以到時間軸手動併桌</em>'}</div>`:`<b class="nftbv">${NF.table?esc(String(NF.table).replace(/\+/g,'＋'))+' 號桌':(opts.length?'自動配桌：'+esc(opts[0].id.replace(/\+/g,'＋'))+' 號桌':'<em>沒有空桌</em>')}</b><button type="button" class="nftbch" id="nftbch">更改</button>`}</div>${(()=>{const tid=NF.table||opts[0]?.id;if(!tid)return '';const n=NF.adults+NF.kids,st=seatsOf(tid);return st<n?`<p class="nfwarn">⚠ 只有 ${st} 個座位，少了 ${n-st} 位，請到時間軸再併桌</p>`:`<p class="nfok2">共 ${st} 個座位</p>`})()}</div>
+  <div class="nfbox"><div class="nfr nftb"><span>桌號</span>${NF.tbOpen?`<div class="nfopts">${opts.length?`<button type="button" data-nftb="" aria-pressed="${!NF.table}">自動</button>`+opts.slice(0,12).map(o=>`<button type="button" data-nftb="${esc(o.id)}" aria-pressed="${NF.table===o.id}">${esc(o.id.replace(/\+/g,'＋'))}</button>`).join(''):'<em>這個時段沒有適合的空桌，可以到時間軸手動併桌</em>'}</div>`:`<b class="nftbv">${NF.table?esc(String(NF.table).replace(/\+/g,'＋'))+' 號桌':'<em>未選桌</em>'}</b><button type="button" class="nftbch" id="nftbch">更改</button>`}</div>${(()=>{const tid=NF.table;if(!tid)return '';const n=NF.adults+NF.kids,st=seatsOf(tid);return st<n?`<p class="nfwarn">⚠ 只有 ${st} 個座位，少了 ${n-st} 位，請到時間軸再併桌</p>`:''})()}</div>
   <div class="nfbox">
    <label class="nfr"><span>✎</span><input id="nfno" placeholder="備註（選填）" value="${esc(NF.note)}"></label>
    ${(cfg.notes||DEFNOTES).length?`<div class="nfr nfnotes">${(cfg.notes||DEFNOTES).map(n=>`<button type="button" data-nfn="${esc(n)}" aria-pressed="${NF.note.split(/[、，,]\s*/).includes(n)}">${esc(n)}</button>`).join('')}</div>`:''}
@@ -1521,7 +1521,7 @@ function bindNew(){
     const tkv=sub?.dataset.tks||'';if(!tkv){NF.err='請點接單人的名字';render();return}
     if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.err='手機號碼有誤，請確認是 09 開頭共 10 碼';NF.bad='ph';render();return}
     NF.bad='';
-    const{ms,opts}=nfOpts();const tb=NF.table||opts[0]?.id;if(!tb){NF.err='這個時段沒有空桌';render();return}
+    const{ms,opts}=nfOpts();const tb=NF.table;if(!tb){NF.err='請先選桌號（按「更改」）';render();return}
     {const n=NF.adults+NF.kids,st=seatsOf(tb),key=tb+'|'+n;if(st<n&&NF.shortOK!==key){NF.shortOK=key;NF.err=`座位只有 ${st} 位、少 ${n-st} 位。確定要這樣排請再按一次`;render();return}}
     const btn=sub||f.querySelector('.nfok');f.querySelectorAll('.nfok').forEach(x=>x.disabled=true);btn.textContent='處理中…';
     const ref=db.collection('bookings').doc();
