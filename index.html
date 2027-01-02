@@ -1334,7 +1334,6 @@ function bindEd(b,E,id){const f=$('edf');if(!f)return;const dirty=()=>{$('edok')
   f.onsubmit=async e=>{e.preventDefault();const er=$('ede'),g=k=>$('ed_'+k).value;
     const ed={name:g('name').trim().slice(0,20),title:E.title,phone:g('phone').replace(/\D/g,''),adults:Math.floor(+g('adults')||0),kids:Math.floor(+g('kids')||0),chairs:Math.floor(+g('chairs')||0),note:g('note').trim().slice(0,200)};
     if(ed.phone&&!/^09\d{8}$/.test(ed.phone)){er.textContent='手機號碼有誤，請確認是 09 開頭共 10 碼';return}
-    if(!ed.phone&&b.source!=='walkin'){er.textContent='訂位請留手機號碼';return}
     if(ed.adults<1||ed.adults>30||ed.kids<0||ed.kids>30||ed.chairs<0||ed.chairs>30){er.textContent='人數請填 0–30（大人至少 1 位）';return}
     if(!ed.name)ed.title='';
     const k=$('edok');k.disabled=true;k.textContent='儲存中…';
@@ -1370,7 +1369,6 @@ function startEdit(id){const b=bookings.find(x=>x.id===id);if(!b)return;closeMod
   NFP=true;if(sview!=='time'&&sview!=='new')sview='time';render()}
 async function saveEdit(who){const b=(bookings.find(x=>x.id===NF.edit)||ALLB.find(x=>x.id===NF.edit))||ALLB.find(x=>x.id===NF.edit);const nd=staffDate,od=b?b.date:nd;if(!b)return '找不到這筆訂位';
   if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.bad='ph';return '手機號碼有誤，請確認是 09 開頭共 10 碼'}
-  if(!NF.phone&&b.source!=='walkin'){NF.bad='ph';return '訂位請留手機號碼'}
   NF.bad='';
   const ed={name:(NF.last+NF.first).slice(0,20),title:(NF.last||NF.first)?NF.title:'',phone:NF.phone,email:NF.email,adults:NF.adults,kids:NF.kids,chairs:NF.chairs,note:NF.note.slice(0,200)};
   const nm=NF.m,nb=[];for(let x=Math.floor(nm/STEP)*STEP;x<Math.floor(nm/STEP)*STEP+NF.dur&&x<CLOSE;x+=STEP)nb.push(x);
@@ -1470,7 +1468,7 @@ function formHTML(){if(!NF)nfReset();const d=parseD(staffDate);const{ms,opts}=nf
   <div class="nfbox nfcnt nfkc">${st('adults','大人')}${st('kids','小孩')}${st('chairs','兒童椅')}</div>${NF.kp&&NF.kp!=='th'&&NF.kp!=='tm'?pad:''}
   <div class="nfbox">
    <div class="nfr"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><input id="nfla" placeholder="姓名" value="${esc((NF.last||'')+(NF.first||''))}" style="flex:1;min-width:0"><div class="nfti">${['先生','小姐','其他'].map(x=>`<button type="button" data-nfti="${x}" aria-pressed="${NF.title===x}">${x}</button>`).join('')}</div></div>
-   <label class="nfr"><span>☎</span>${NF.phone&&GH[NF.phone]?`<em class="nfgh">${esc(ghBadge({phone:NF.phone}))}</em>`:""}<input id="nfph" type="tel" inputmode="numeric" placeholder="${NF.tab==='walk'?'手機（選填）':'手機（必填）'}" value="${esc(NF.phone)}" class="${NF.bad==='ph'?'bad':''}" aria-invalid="${NF.bad==='ph'}"></label>
+   <label class="nfr"><span>☎</span>${NF.phone&&GH[NF.phone]?`<em class="nfgh">${esc(ghBadge({phone:NF.phone}))}</em>`:""}<input id="nfph" type="tel" inputmode="numeric" placeholder="手機（選填）" value="${esc(NF.phone)}" class="${NF.bad==='ph'?'bad':''}" aria-invalid="${NF.bad==='ph'}"></label>
    <label class="nfr"><span>✉</span><input id="nfem" type="email" placeholder="信箱（選填）" value="${esc(NF.email)}"></label>
   </div>
   <div class="nfbox"><div class="nfr nftb"><span>桌號</span>${NF.tbOpen?`<div class="nfopts">${opts.length?`<button type="button" data-nftb="" aria-pressed="${!NF.table}">自動</button>`+opts.slice(0,12).map(o=>`<button type="button" data-nftb="${esc(o.id)}" aria-pressed="${NF.table===o.id}">${esc(o.id.replace(/\+/g,'＋'))}</button>`).join(''):'<em>這個時段沒有適合的空桌，可以到時間軸手動併桌</em>'}</div>`:`<b class="nftbv">${NF.table?esc(String(NF.table).replace(/\+/g,'＋'))+' 號桌':(opts.length?'自動配桌：'+esc(opts[0].id.replace(/\+/g,'＋'))+' 號桌':'<em>沒有空桌</em>')}</b><button type="button" class="nftbch" id="nftbch">更改</button>`}</div>${(()=>{const tid=NF.table||opts[0]?.id;if(!tid)return '';const n=NF.adults+NF.kids,st=seatsOf(tid);return st<n?`<p class="nfwarn">⚠ 只有 ${st} 個座位，少了 ${n-st} 位，請到時間軸再併桌</p>`:`<p class="nfok2">共 ${st} 個座位</p>`})()}</div>
@@ -1521,7 +1519,6 @@ function bindNew(){
   f.onsubmit=async e=>{e.preventDefault();keep();NF.err='';NF.kp=null;if(NF.adults<1)NF.adults=1;const sub=e.submitter;
     if(NF.edit){const r=await saveEdit(sub?.dataset.tks||'');if(r){NF.err=r;render()}return}
     const tkv=sub?.dataset.tks||'';if(!tkv){NF.err='請點接單人的名字';render();return}
-    if(NF.tab!=='walk'&&!NF.phone){NF.err='新增訂位請填手機號碼（現場可不填）';NF.bad='ph';render();return}
     if(NF.phone&&!/^09\d{8}$/.test(NF.phone)){NF.err='手機號碼有誤，請確認是 09 開頭共 10 碼';NF.bad='ph';render();return}
     NF.bad='';
     const{ms,opts}=nfOpts();const tb=NF.table||opts[0]?.id;if(!tb){NF.err='這個時段沒有空桌';render();return}
