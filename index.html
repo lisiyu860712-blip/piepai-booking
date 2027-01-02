@@ -1615,7 +1615,7 @@ function dragTarget(d,x,y){const b=d.b,o=(cfg.tables||[]).map(t=>t.id),cur=ordT(
   const ids=cur.map(id=>o[o.indexOf(id)+sh]);if(ids.some(v=>v==null))return {nm,ids:null};
   const nb=dgBlocks(b,nm);const fr=new Set(freeSingles(b.date,null,b.id,nb).map(t=>t.id));
   return {nm,ids,ok:ids.every(i=>fr.has(i)),same:nm===b.m&&ids.join('+')===cur.join('+')}}
-function dgBlocks(b,nm){const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);return bl.map(x=>x+nm-b.m).filter(x=>x<CLOSE)}
+function dgBlocks(b,nm){const bl=b.blocks&&b.blocks.length?b.blocks:blocksFor(b.m);const sh=Math.floor(nm/STEP)*STEP-Math.min(...bl);return bl.map(x=>x+sh).filter(x=>x<CLOSE)}
 function dragMove(d,x,y){d.c.style.transform=`translate(${d.dx}px,${d.dy}px)`;const t=dragTarget(d,x,y);d.tg=t;if(d.gl&&d.r0){const gx=d.r0.left+(t.nm-d.b.m)*PX,tt=d.thr?d.thr.top:0,th=d.thr?d.thr.height:60;d.gl.style.left=gx+'px';d.gl.style.top=tt+'px';d.gt.style.left=gx+'px';d.gt.style.top=(tt+th/2)+'px';d.gt.textContent=hm(t.nm)}
   d.lab.textContent=t.ids?`${hm(t.nm)}・${t.ids.join('＋')} 號桌`:'超出範圍';d.lab.classList.toggle('bad',!t.ids)}
 function dragEnd(d){const t=d.tg,b=d.b;d.c.style.transform='';d.c.classList.remove('dragging');d.lab?.remove();d.gl?.remove();d.gt?.remove();
