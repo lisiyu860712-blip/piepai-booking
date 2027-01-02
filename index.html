@@ -914,7 +914,7 @@ const isLocal=b=>b.source==='walkin'||!!b.staff;
 const tIds=b=>b.tables||String(b.table).split('+');
 const tLabel=id=>String(id).includes('+')?String(id).replace(/\+/g,'＋')+' 併桌':id+' 號桌';
 
-function blocksFor(start){const out=[];const n=Math.ceil((cfg?.duration||90)/STEP);for(let i=0;i<n;i++){const m=start+i*STEP;if(m>=CLOSE)break;out.push(m)}return out}
+function blocksFor(start){const out=[];const n=Math.ceil((cfg?.duration||90)/STEP);for(let i=0;i<n;i++){const m=Math.floor(start/STEP)*STEP+i*STEP;if(m>=CLOSE)break;out.push(m)}return out}
 function nowM(){const n=new Date();return n.getHours()*60+n.getMinutes()}
 function slotsOn(date){return slots.filter(s=>s.date===date)}
 function taken(date,ign){const set=new Set();for(const s of slotsOn(date))if(!ign||s.bid!==ign){set.add(s.table+'|'+s.m);if(!s.g)set.add(s.table+'|'+(s.m+15))}return set}
@@ -1372,7 +1372,7 @@ async function saveEdit(who){const b=(bookings.find(x=>x.id===NF.edit)||ALLB.fin
   if(!NF.phone&&b.source!=='walkin'){NF.bad='ph';return '訂位請留手機號碼'}
   NF.bad='';
   const ed={name:(NF.last+NF.first).slice(0,20),title:(NF.last||NF.first)?NF.title:'',phone:NF.phone,email:NF.email,adults:NF.adults,kids:NF.kids,chairs:NF.chairs,note:NF.note.slice(0,200)};
-  const nm=NF.m,nb=[];for(let x=nm;x<nm+NF.dur&&x<CLOSE;x+=STEP)nb.push(x);
+  const nm=NF.m,nb=[];for(let x=Math.floor(nm/STEP)*STEP;x<Math.floor(nm/STEP)*STEP+NF.dur&&x<CLOSE;x+=STEP)nb.push(x);
   const{opts}=nfOpts();const nt=String(NF.table||opts[0]?.id||b.table),ids=ordT(nt.split('+'));
   const ob=b.blocks||[],same=nd===od&&nm===b.m&&nb.join()===ob.join()&&ids.join('+')===ordT(tIds(b)).join('+');
   document.querySelectorAll('.nfok').forEach(x=>{x.disabled=true;x.textContent='儲存中…'});
@@ -1444,7 +1444,7 @@ $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 let NF=null,NQ='',NFP=false;const DEFNOTES=['慶生','嬰兒車','靠窗','素食','過敏','有寵物','有預定蛋糕'];
 let TAKER='';
 function nfSeg(k){const d=hm(NF.m).split(':')[k==='th'?0:1],t=NF.kp===k?(NF.tb||''):'';let o='';for(let i=0;i<2;i++)o+='<i class="'+(NF.kp!==k||!t||i<t.length?'ty':'un')+'">'+(i<t.length?t[i]:d[i])+'</i>';return o}
-function nfApply(k,b){const h0=Math.floor(NF.m/60),m0=NF.m%60;let h=h0,mm=m0;if(k==='th'){h=+b;if(h>23)return '小時請輸入 0–23'}else{mm=+b;if(b.length===1)mm=mm*10;if(mm>59)return '分鐘請輸入 00–59'}let m=Math.round((h*60+mm)/STEP)*STEP;if(m<OPEN||m>LAST)return '請輸入 '+hm(OPEN)+'–'+hm(LAST)+' 之間的時間';return m}
+function nfApply(k,b){const h0=Math.floor(NF.m/60),m0=NF.m%60;let h=h0,mm=m0;if(k==='th'){h=+b;if(h>23)return '小時請輸入 0–23'}else{mm=+b;if(b.length===1)mm=mm*10;if(mm>59)return '分鐘請輸入 00–59'}let m=h*60+mm;if(m<OPEN||m>LAST)return '請輸入 '+hm(OPEN)+'–'+hm(LAST)+' 之間的時間';return m}
 function nfTime(b){const h=b.length<=2?+b:+b.slice(0,-2),mm=b.length<=2?0:+b.slice(-2);if(h>23||mm>59)return '時間格式不對，例如 1830 代表 18:30';let m=Math.round((h*60+mm)/STEP)*STEP;if(m<OPEN||m>LAST)return '請輸入 '+hm(OPEN)+'–'+hm(LAST)+' 之間的時間';return m}
 function nfReset(tab){const tdy=staffDate===ds(new Date());let m=tdy?Math.ceil(nowM()/STEP)*STEP:OPEN;if((tab||NF?.tab)==='walk')m=tdy?Math.floor(nowM()/STEP)*STEP:OPEN;m=Math.min(Math.max(m,OPEN),LAST);
   NF={tab:tab||NF?.tab||'resv',m,dur:cfg?.duration||120,adults:2,kids:0,chairs:0,phone:'',email:'',last:'',first:'',title:'小姐',note:'',table:null,err:''}}
@@ -1454,7 +1454,7 @@ function bigFit(date,size,ms){const t=taken(date),tb=cfg.tables||[],by=Object.fr
   if(w.length){const k=Math.min(...w.map(x=>x.ids.length));return w.filter(x=>x.ids.length===k)}
   const g=o.filter(free).sort((x,y)=>by[y].seats-by[x].seats),ids=[];let sum=0;for(const id of g){if(sum>=size)break;ids.push(id);sum+=by[id].seats}
   if(ids.length>1&&sum>=size){const s2=ordT(ids);return [{id:s2.join('+'),ids:s2,seats:sum}]}return []}
-function nfOpts(){const size=NF.adults+NF.kids;const ms=[];for(let x=NF.m;x<NF.m+NF.dur&&x<CLOSE;x+=STEP)ms.push(x);let opts=freeTables(staffDate,NF.m,size,ms);if(!opts.length)opts=bigFit(staffDate,size,ms);if(NF.tap){NF.table=growT(staffDate,NF.tap,size,ms)||NF.tap}return{ms,opts}}
+function nfOpts(){const size=NF.adults+NF.kids;const ms=[];for(let x=Math.floor(NF.m/STEP)*STEP;x<Math.floor(NF.m/STEP)*STEP+NF.dur&&x<CLOSE;x+=STEP)ms.push(x);let opts=freeTables(staffDate,NF.m,size,ms);if(!opts.length)opts=bigFit(staffDate,size,ms);if(NF.tap){NF.table=growT(staffDate,NF.tap,size,ms)||NF.tap}return{ms,opts}}
 function growT(date,base,size,ms){const t=taken(date),tb=cfg.tables||[],by=Object.fromEntries(tb.map(x=>[x.id,x])),o=tb.map(x=>x.id),k=o.indexOf(base);if(k<0)return null;const free=id=>ms.every(m=>!t.has(id+'|'+m));if(by[base].seats>=size)return base;let best=null;
   for(let i=Math.max(0,k-9);i<=k;i++){let sum=0,ok=true;const ids=[];for(let j=i;j<o.length;j++){if(!free(o[j])){ok=false;break}ids.push(o[j]);sum+=by[o[j]].seats;if(j>=k&&sum>=size)break}if(ok&&sum>=size&&ids.includes(base)&&(!best||ids.length<best.length||(ids.length===best.length&&ids[0]===base)))best=ids}
   return best?best.join('+'):null}
